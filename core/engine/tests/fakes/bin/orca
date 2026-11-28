@@ -1,0 +1,64 @@
+#!/usr/bin/env -S python3 -IB
+"""A fake `orca` for tests: terminal create / show / close with the JSON shapes the real Orca returns. A terminal is
+a detached `sh -c COMMAND` (as the real one types the command into a shell); close ends everything under it,
+SIGTERM then SIGKILL, as the real Orca was seen to do."""
+import json, os, signal, subprocess, sys, time, uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import fakelib as F  # noqa: E402
+
+args = [a for a in sys.argv[1:] if a != "--json"]
+store = F.fake_dir() / "orca"
+store.mkdir(parents=True, exist_ok=True)
+opt = lambda name: args[args.index(name) + 1] if name in args else None
+say = lambda result: print(json.dumps({"id": str(uuid.uuid4()), "ok": True, "result": result}))
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()[:1] not in ("Z", "")
+
+
+if args[:1] == ["status"]:  # whether Orca can take a worker (the Claude route asks before it starts)
+    down = F.behaviour().get("_orca_down")
+    say({"app": {"running": not down}, "runtime": {"state": "stopped" if down else "ready", "reachable": not down}})
+elif args[:2] == ["terminal", "create"]:
+    handle = f"term_{uuid.uuid4()}"
+    with (store / f"{handle}.log").open("ab") as out:
+        # As in the real Orca, whose terminal shell the Orca app starts, the command gets none of the caller's
+        # environment (no PRAXIS_HOME, nothing of the engine's); only what finds the fake programs is kept.
+        shell_env = {k: v for k, v in os.environ.items() if k in ("HOME", "PATH", "TMPDIR", "FAKE_DIR", "CODEX_HOME")}
+        p = subprocess.Popen(["/bin/sh", "-c", opt("--command")], stdout=out, stderr=subprocess.STDOUT,
+                             stdin=subprocess.DEVNULL, start_new_session=True, env=shell_env)
+    (store / f"{handle}.json").write_text(json.dumps({"pid": p.pid, "closed": False, "title": opt("--title"),
+                                                     "worktree": opt("--worktree")}))
+    say({"terminal": {"processId": p.pid, "handle": handle, "worktreeId": f"fake::{opt('--worktree')}",
+                      "title": opt("--title"), "surface": "visible"}})
+elif args[:2] == ["terminal", "show"]:
+    handle = opt("--terminal")
+    t = json.loads((store / f"{handle}.json").read_text())
+    say({"terminal": {"handle": handle, "connected": alive(t["pid"]) and not t["closed"], "orphaned": t["closed"]}})
+elif args[:2] == ["terminal", "close"]:
+    # As the real Orca does: SIGTERM to every process under the terminal (own sessions included), then SIGKILL.
+    handle = opt("--terminal")
+    t = json.loads((store / f"{handle}.json").read_text())
+    rows = [r.split() for r in subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.splitlines()]
+    tree, grew = {t["pid"]}, True
+    while grew:
+        more = {int(p) for p, pp in rows if int(pp) in tree} - tree
+        tree, grew = tree | more, bool(more)
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in tree:
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        time.sleep(1.5)
+    (store / f"{handle}.json").write_text(json.dumps({**t, "closed": True}))
+    say({"close": {"handle": handle, "ptyKilled": False, "closeMode": "tab"}})
+else:
+    sys.exit(f"fake orca: unsupported {args}")

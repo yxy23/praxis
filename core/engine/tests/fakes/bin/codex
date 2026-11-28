@@ -1,0 +1,30 @@
+#!/usr/bin/env -S python3 -IB
+"""A harmless stand-in for `codex exec --json`: prints the thread events Codex prints and writes the session record
+Codex keeps (session_meta, turn_context) under CODEX_HOME, without any model. It reads every staged input."""
+import json, os, sys, time, uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import fakelib as F  # noqa: E402
+
+args = sys.argv[1:]
+if args[:1] != ["exec"]:
+    sys.exit(f"fake codex: unsupported {args}")
+task = F.task_here()
+cfg = F.node_cfg(task)
+F.ignore_term(cfg)
+model = cfg.get("model", args[args.index("-m") + 1])
+thread = str(uuid.uuid4())
+F.note("codex", task, thread=thread)
+day = time.strftime("%Y/%m/%d")
+record = Path(os.environ["CODEX_HOME"]) / "sessions" / day / f"rollout-{time.strftime('%Y-%m-%dT%H-%M-%S')}-{thread}.jsonl"
+record.parent.mkdir(parents=True, exist_ok=True)
+with record.open("w") as fh:
+    fh.write(json.dumps({"type": "session_meta", "payload": {"id": thread, "model_provider": "openai",
+                                                            "creator_account_id": "fake-account", "cwd": os.getcwd()}}) + "\n")
+    fh.write(json.dumps({"type": "turn_context", "payload": {"model": model, "cwd": os.getcwd()}}) + "\n")
+print(json.dumps({"type": "thread.started", "thread_id": thread}), flush=True)
+F.probe_heartbeat(cfg)
+F.work(task, cfg)
+print(json.dumps({"type": "turn.completed"}), flush=True)
+sys.exit(cfg.get("exit", 0))

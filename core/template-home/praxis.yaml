@@ -1,0 +1,49 @@
+# Where handles point on this machine. Skills, roles and loaders use handles only.
+# Replace every <...> before you rely on a handle. `px connect obsidian --vault PATH` sets `knowledge` for you.
+home: ~/Praxis
+
+# How the generated doorways name you (adapters/principal.py). Every key is optional; without them the doorways
+# say "the principal".
+principal:
+  name: <your first name>
+  full_name: <your full name>
+  they: <she, he or they>
+  their: <her, his or their>
+  machine: <the name of this computer>
+
+# Your own names for public skills, one line each: <your name>: <public name>. The doorways then carry the skill
+# under your name. Leave it empty until you need it, for example:  fetch: paper-fetch
+skill_names: {}
+
+# The installation the agents run (adapters/install.py): `px install` builds it here from a commit of the clone
+# and a commit of this home, and switches to it in one step.
+install:
+  root: ~/.local/share/praxis/install
+  source: "<where you cloned Praxis>"
+
+handles:
+  state: ~/Praxis/state
+  knowledge: "<your notes folder>"
+  memory:
+    root: ~/Praxis/memory
+    workspace: ~/Praxis/memory/workspace.md
+    role: ~/Praxis/memory/roles/<role id>.md
+    skills: ~/Praxis/memory/skills
+    people: ~/Praxis/memory/people
+    decisions: ~/Praxis/memory/decisions
+    domains: ~/Praxis/memory/domains
+    shared: ~/Praxis/memory/shared
+    ledgers: ~/Praxis/memory/ledgers
+    archive: ~/Praxis/memory/archive
+  context:
+    root: ~/Praxis/context
+    principal: ~/Praxis/context/principal.md
+    north-star: ~/Praxis/context/north-star.md
+    rules: ~/Praxis/context/rules.md
+    voice: ~/Praxis/context/voice
+    private-terms: ~/Praxis/context/private-terms.txt
+  out:
+    briefings: "<the folder where you want finished briefs>"
+  ref: "<where you cloned Praxis>/core/references"
+  skill: ~/Praxis/skills
+  skill-data: ~/Praxis/skills/<skill name>/data

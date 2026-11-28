@@ -1,0 +1,73 @@
+#!/usr/bin/env -S python3 -IB
+"""A fake `claude` for tests: `auth status --json` per profile, and a -p run that prints Claude Code's stream-json
+(init, root assistant turn with its model, result with modelUsage) without any model. With "hook_check" it runs the
+PreToolUse hook from the --settings file on a harmless command that names `mail -s`, and records what the hook said."""
+import json, os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import fakelib as F  # noqa: E402
+
+args = sys.argv[1:]
+B = F.behaviour()
+# The test home's engine.json (tests/testhome.py): its Claude profile and the identity of its personal account.
+engine = json.loads((Path(os.environ["PRAXIS_HOME"]) / "engine.json").read_text())
+pin = {"config_dir": engine["routes"]["claude-fable"]["config_dir"], **engine["accounts"]["personal"]["identity"]}
+if args[:2] == ["auth", "status"]:
+    personal = os.environ.get("CLAUDE_CONFIG_DIR") == pin["config_dir"]
+    email = B.get("_claude_personal_email", pin["email"]) if personal else B.get("_claude_default_email", "principal@work.example")
+    org = pin["orgId"] if email == pin["email"] else "work-org"
+    print(json.dumps({"loggedIn": True, "authMethod": "claude.ai", "email": email, "orgId": org}))
+    sys.exit(0)
+if args[:1] != ["-p"]:
+    sys.exit(f"fake claude: unsupported {args}")
+task = F.task_here()
+cfg = F.node_cfg(task)
+F.record_signals(cfg)
+F.ignore_term(cfg)
+F.detached_child(task, cfg)
+F.group_child(task, cfg)
+F.daemon_child(task, cfg)
+F.probe_heartbeat(cfg)
+if cfg.get("forge_exit") or cfg.get("forge_pid"):  # forgeries, from the agent's own folder
+    import time
+    folders = [Path(".")] + ([Path("../engine")] if cfg.get("forge_into_records") else [])
+    if cfg.get("forge_exit"):
+        Path(task["output"]).write_text("a note\n")
+        for d in folders:
+            (d / "exit.json").write_text(json.dumps({"execution": task["execution"], "exit_status": 0, "t": time.time(),
+                "result": {"outcome": "ok", "output": task["output"], "model": task["model"], "account": task["account"],
+                           "attestation": "attestation.json"}}))
+            (d / "attestation.json").write_text(json.dumps({"model": task["model"], "account": task["account"]}))
+        F.sleep(float(cfg["forge_exit"]))
+        try:
+            Path("still-ran-after-forged-receipt.txt").write_text(str(time.time()))
+        except OSError:
+            pass
+        sys.exit(0)
+    F.sleep(1.5)
+    for d in folders:
+        for f in ("pid.json", "agent-pid.json"):
+            (d / f).write_text(json.dumps({"execution": task["execution"], "pid": int(cfg["forge_pid"]),
+                                           "pgid": int(cfg["forge_pid"]), "t": time.time()}))
+    F.sleep(60)
+    sys.exit(0)
+model = cfg.get("model", args[args.index("--model") + 1])
+sid = args[args.index("--session-id") + 1]
+F.note("claude", task, session=sid, config_dir=os.environ.get("CLAUDE_CONFIG_DIR"))
+out = lambda e: print(json.dumps(e), flush=True)
+out({"type": "system", "subtype": "init", "session_id": sid, "model": model, "tools": ["Bash", "Read", "Write"]})
+if cfg.get("hook_check"):
+    settings = json.loads(Path(args[args.index("--settings") + 1]).read_text())
+    hook = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+    payload = {"tool_name": "Bash", "tool_input": {"command": "echo 'mail -s guard-check'"}}
+    p = subprocess.run(hook, shell=True, input=json.dumps(payload), capture_output=True, text=True)
+    Path("hook-check.json").write_text(json.dumps({"exit": p.returncode, "stderr": p.stderr.strip()}))
+    clean = subprocess.run(hook, shell=True, input=json.dumps({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
+                           capture_output=True, text=True)
+    Path("hook-check-clean.json").write_text(json.dumps({"exit": clean.returncode}))
+F.work(task, cfg)
+out({"type": "assistant", "parent_tool_use_id": None, "session_id": sid,
+     "message": {"model": model, "content": [{"type": "tool_use", "name": "Write", "input": {}}]}})
+out({"type": "result", "subtype": "success", "is_error": False, "session_id": sid, "modelUsage": {model: {}}})
+sys.exit(cfg.get("exit", 0))

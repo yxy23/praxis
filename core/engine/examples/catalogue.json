@@ -1,0 +1,80 @@
+{
+ "about": "A stand-in catalogue for the engine's tests and examples, in the form catalogue.py builds. Seats are role ids; accounts are the test home's (work, personal, openai). runs_on says which route and account each model may use; attested says whether a launch on that model has been attested on these routes. A real catalogue is generated from a home at run time (catalogue.py build).",
+ "models": {
+  "claude-alpha-1-0": {
+   "provider": "anthropic",
+   "label": "Alpha 1.0",
+   "attested": false,
+   "runs_on": [
+    {
+     "route": "hermes-opus",
+     "account": "work"
+    },
+    {
+     "route": "claude-fable",
+     "account": "personal"
+    }
+   ]
+  },
+  "claude-beta-2-0": {
+   "provider": "anthropic",
+   "label": "Beta 2.0",
+   "attested": false,
+   "runs_on": [
+    {
+     "route": "claude-fable",
+     "account": "personal"
+    },
+    {
+     "route": "claude-fable",
+     "account": "work"
+    }
+   ]
+  },
+  "gpt-1.1-gamma": {
+   "provider": "openai",
+   "label": "GPT-1.1 Gamma",
+   "attested": false,
+   "runs_on": [
+    {
+     "route": "orca-openai",
+     "account": "openai"
+    }
+   ]
+  },
+  "gpt-1-delta": {
+   "provider": "openai",
+   "label": "GPT-1 Delta",
+   "attested": false,
+   "runs_on": [
+    {
+     "route": "orca-openai",
+     "account": "openai"
+    }
+   ]
+  }
+ },
+ "seats": {
+  "planner": "The planning seat. Frames alternatives and decomposes the job into this graph.",
+  "researcher": "Literature research. Finds sources, checks their provenance and citations, and summarizes each on its own terms.",
+  "economist": "Economics and causal modeling. Identification, measurement and threats to inference.",
+  "computational-scientist": "Computational social science and AI method. Computational research design and reproducibility.",
+  "organization-theorist": "Organization theory and qualitative method. Framing, field method and case logic.",
+  "writer": "Scholarly writing in your voice. Academic prose and the structure of an argument.",
+  "inspector": "Independent verification. Citation and fact checks, and whether the brief was actually met."
+ },
+ "skills": {
+  "research-survey": "verified",
+  "briefing": "verified",
+  "paper-fetch": "not verified",
+  "reading": "verified",
+  "council": "verified",
+  "synthesize": "verified"
+ },
+ "tools": {
+  "zotero": "verified",
+  "openalex": "verified",
+  "semantic-scholar": "not verified",
+  "web-search": "verified"
+ }
+}

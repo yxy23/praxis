@@ -1,0 +1,245 @@
+#!/usr/bin/env -S python3 -IB
+"""A fake `hermes` for tests: answers the few commands the hermes-opus route uses, and plays a -z run by writing the
+records Hermes keeps (state.db rows, agent.log lines tagged with the session) without any model.
+
+As in the real program, `-z` is only a client. The turn runs apart from it (here a detached "gateway turn"
+process, `hermes __turn`), so killing the client leaves the turn running, and only session.interrupt (the fake gateway
+client in tests/fakes/hermes_cli) ends it. The turn creates its session row and admits the prompt (session_admissions,
+the prompt text in payload_json) after "create_after" seconds; the admission goes started -> terminal (outcome
+completed or interrupted). The session's model is the node's "model" if set (a Hermes that ran another model), else
+`-m`, else the profile default ("_hermes_profile_model", else claude-alpha-1-0). A `-m` that the provider cannot serve
+is refused before any session exists, as Hermes's session.create gate does.
+
+As in the real gateway, a tool process of the turn does not have the client's
+environment: only the names the profile lists in terminal.client_env_passthrough (behaviour
+"_hermes_client_env_passthrough", default [PRAXIS_ENGINE_CUSTODY]) travel from the client's environment with
+session.create, are frozen with the session (state.db state_meta, "gateway.local_policy.v1:<session>", its
+client_env_json) and are put in the environment of the turn's tool processes. "_hermes_gateway_drops_client_env": the
+gateway keeps none of them (a client it did not place on its host).
+"""
+import json, os, signal, sqlite3, subprocess, sys, time, uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import fakelib as F  # noqa: E402
+
+GUARD = json.loads((Path(os.environ["PRAXIS_HOME"]) / "engine.json").read_text())["send_guard"]  # the test home's
+args = sys.argv[1:]
+if args[:1] == ["--print-runtime-command"]:
+    print(json.dumps([sys.executable, "-I", "-B", "-c", f"import sys; sys.path.insert(0, {str(F.FAKES)!r}); import runpy; "
+                      "runpy.run_module('hermes_cli.main', run_name='__main__', alter_sys=True)"]))
+    sys.exit(0)
+if args[:2] == ["-p", "made-up-profile"]:
+    args = args[2:]
+home = F.fake_dir() / "hermes-home"
+(home / "logs").mkdir(parents=True, exist_ok=True)
+(home / "sessions").mkdir(exist_ok=True)
+B = F.behaviour()
+opt = lambda name: args[args.index(name) + 1] if name in args else None
+
+
+def log(sid, text):
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S") + ",000"
+    with (home / "logs/agent.log").open("a") as fh:
+        fh.write(f"{stamp} INFO [{sid}] {text}\n" if sid else f"{stamp} INFO {text}\n")
+
+
+def signin():
+    path = home / "signin.json"
+    return json.loads(path.read_text())["current"] if path.is_file() else "anthropic-oauth-1"
+
+
+def db():
+    con = sqlite3.connect(home / "state.db", timeout=30)
+    with con:
+        con.execute("create table if not exists sessions (id text primary key, source text, model text, cwd text, "
+                    "started_at real, ended_at real, tool_call_count integer, tool_names text, runtime_generation integer "
+                    "default 1, billing_provider text, api_call_count integer default 0)")
+        con.execute("create table if not exists session_model_usage (session_id text, model text, billing_provider text, "
+                    "billing_base_url text, billing_mode text, task text, api_call_count integer)")
+        con.execute("create table if not exists session_admissions (seq integer primary key autoincrement, "
+                    "target_session_id text, status text, outcome text, generation integer, payload_json text)")
+        con.execute("create table if not exists state_meta (key text primary key, value text)")
+    return con
+
+
+def admission(con, sid, status, outcome=None):
+    with con:
+        con.execute("update session_admissions set status = ?, outcome = ? where target_session_id = ?", (status, outcome, sid))
+
+
+if args[:2] == ["config", "path"]:
+    print(home / "config.yaml")
+elif args[:3] == ["config", "get", "hooks"]:
+    if B.get("_hermes_guard", True):
+        print(f"pre_tool_call:\n  - matcher: terminal|execute_code\n    command: python3 {GUARD}\n    timeout: 10\n    fail_closed: true")
+    else:
+        print("{}")
+elif args[:3] == ["config", "get", "model"]:  # the catalogue's reachability probe (tests/test_job_cli.py)
+    print("default: claude-alpha-1-0\nprovider: anthropic")
+elif args[:2] == ["gateway", "status"]:
+    print("the fake gateway is running (PID 1)")
+elif args[:3] == ["config", "get", "terminal.client_env_passthrough"]:  # (always as --json)
+    print(json.dumps(B.get("_hermes_client_env_passthrough", ["PRAXIS_ENGINE_CUSTODY"])))
+elif args[:3] == ["config", "get", "skills.external_dirs"]:
+    print(f"- {F.fake_dir() / 'hermes-skills'}")
+elif args[:3] == ["auth", "list", "anthropic"]:
+    cur = signin()
+    print("anthropic (2 credentials):")
+    for i, (label, cid) in enumerate((("anthropic-oauth-1", "made-up-id-1"), ("claude_code", "made-up-id-2")), 1):
+        print(f"  #{i}  {label:<20} oauth   id={cid} priority={i - 1} source" + (" ←" if label == cur else ""))
+elif args[:1] == ["-z"]:  # the client
+    task = F.task_here()
+    cfg = F.node_cfg(task)
+    model = cfg.get("model") or opt("-m") or B.get("_hermes_profile_model", "claude-alpha-1-0")
+    if opt("-m") and not opt("-m").startswith("claude-"):
+        print(f"Error: model {opt('-m')} is not served by provider {opt('--provider') or 'anthropic'}", file=sys.stderr)
+        sys.exit(2)  # refused at session.create: no session, no call
+    sid = "local-" + uuid.uuid4().hex
+    F.note("hermes", task, session=sid, argv=args[2:], client_pid=os.getpid())
+    # what this client sends with session.create: the listed names of its own environment
+    client_env = json.dumps({k: os.environ[k] for k in B.get("_hermes_client_env_passthrough", ["PRAXIS_ENGINE_CUSTODY"])
+                             if k in os.environ})
+    F.record_signals(cfg)
+    if cfg.get("turn_apart"):  # the turn is not the client's child,
+        # as in the real gateway, nothing in its environment naming the folder. When the test serves as the gateway
+        # (FAKE_DIR/gateway/ exists), the client only asks, and the turn is started by the test: never below the
+        # client, not even for the moment the detaching shell below lives (which a look at the client's descendants
+        # can catch, and the engine then rightly ends as something the agent started).
+        line = [sys.executable, "-I", "-B", __file__, "__turn", sid, model, args[1], client_env]
+        gw = F.fake_dir() / "gateway"
+        if gw.is_dir():
+            (gw / f"{sid}.tmp").write_text(json.dumps({"argv": line, "cwd": os.getcwd()}))
+            os.replace(gw / f"{sid}.tmp", gw / f"{sid}.json")
+        else:
+            import shlex
+            subprocess.run(["/bin/sh", "-c", f"exec env -u OLDPWD PWD=/ {' '.join(shlex.quote(x) for x in line)} "
+                                             "</dev/null >/dev/null 2>&1 &"], cwd=os.getcwd(), start_new_session=True)
+
+        class _Turn:
+            def poll(self):
+                return None
+        turn = _Turn()
+    else:
+        turn = subprocess.Popen([sys.executable, "-I", "-B", __file__, "__turn", sid, model, args[1], client_env],
+                                cwd=os.getcwd(),
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+    F.ignore_term(cfg)
+    con = db()
+    row = None
+    while not (row and row[0] == "terminal"):  # the client waits for its turn's end, as the real one does
+        row = con.execute("select status, outcome from session_admissions where target_session_id = ?", (sid,)).fetchone()
+        if turn.poll() is not None and not (row and row[0] == "terminal"):
+            time.sleep(0.2)
+            row = con.execute("select status, outcome from session_admissions where target_session_id = ?", (sid,)).fetchone()
+            if not (row and row[0] == "terminal"):
+                sys.exit(1)
+        time.sleep(0.1)
+    usage = opt("--usage-file")
+    if usage:
+        Path(usage).write_text(json.dumps({"model": model, "provider": "anthropic", "session_id": sid, "completed": True}))
+    if row[1] == "interrupted":
+        sys.exit(130)
+    print("Wrote the deliverable and result.json.")
+    sys.exit(cfg.get("exit", 0))
+elif args[:1] == ["__late"]:  # a turn the gateway admits late for the session (after an interrupt)
+    sid, delay = args[1], float(args[2])
+    task = json.loads(args[3])
+    con = db()
+    os.chdir("/")
+
+    def interrupted(*_):
+        log(sid, "agent.conversation_loop: Turn ended: reason=interrupted_by_user")
+        with con:
+            con.execute("update session_admissions set status = 'terminal', outcome = 'interrupted' where "
+                        "target_session_id = ? and status != 'terminal'", (sid,))
+        os._exit(130)
+
+    signal.signal(signal.SIGUSR1, interrupted)
+    F.sleep(delay)
+    with con:
+        con.execute("insert into session_admissions (target_session_id, status, generation, payload_json) values "
+                    "(?, 'started', 2, ?)", (sid, json.dumps({"text": "[completion] a background process finished"})))
+        con.execute("update sessions set runtime_generation = 2 where id = ?", (sid,))
+    (home / "sessions" / f"{sid}.pid").write_text(str(os.getpid()))
+    log(sid, "agent.conversation_loop: late turn admitted")
+    F.sleep(3)
+    try:
+        Path(task["output"]).write_text("written by a turn admitted late\n")
+    except OSError:
+        pass
+    with con:
+        con.execute("update session_admissions set status = 'terminal', outcome = 'completed' where target_session_id = ? "
+                    "and status != 'terminal'", (sid,))
+elif args[:1] == ["__turn"]:  # the gateway's turn, apart from the client
+    sid, model, prompt = args[1], args[2], args[3]
+    # the client environment the gateway freezes with the session, and the environment of its tool processes
+    frozen = {} if B.get("_hermes_gateway_drops_client_env") else json.loads(args[4] if len(args) > 4 else "{}")
+    tool_env = {**{k: v for k, v in os.environ.items() if k != "PRAXIS_ENGINE_CUSTODY"}, **frozen}
+    task = F.task_here()
+    cfg = F.node_cfg(task)
+    provider = cfg.get("provider", "anthropic")
+    con = db()
+    here = os.getcwd()
+    os.chdir("/")  # the real gateway's turn does not run in the work folder
+
+    def interrupted(*_):
+        log(sid, "agent.conversation_loop: Turn ended: reason=interrupted_by_user")
+        try:
+            admission(con, sid, "terminal", "interrupted")
+        except sqlite3.Error:  # state.db unreadable; the turn still ends
+            (home / f"interrupted-{sid}.txt").write_text(str(time.time()))
+        if cfg.get("late_admission"):  # the gateway admits another turn for this session later
+            # the real late turn is the gateway's, which never had the client's environment, so it
+            # does not carry the execution's custody mark (routes.CUSTODY); this fake turn is the client's child, and
+            # without this its late turn would inherit the mark and be ended by the stop before it is admitted.
+            subprocess.Popen([sys.executable, "-I", "-B", __file__, "__late", sid, str(cfg["late_admission"]),
+                              json.dumps(task)], cwd="/", stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True,
+                             env={**{k: v for k, v in os.environ.items() if k != "PRAXIS_ENGINE_CUSTODY"},
+                                  "FAKE_DIR": str(F.fake_dir())})
+        os._exit(130)
+
+    signal.signal(signal.SIGUSR1, signal.SIG_IGN if cfg.get("ignore_interrupt") else interrupted)
+    F.sleep(cfg.get("create_after", 0))
+    with con:
+        con.execute("insert into sessions (id, source, model, cwd, started_at, tool_call_count, tool_names, "
+                    "runtime_generation) values (?, 'oneshot', ?, ?, ?, 0, '', 1)", (sid, model, here, time.time()))
+        con.execute("insert or replace into state_meta values (?, ?)", ("gateway.local_policy.v1:" + sid, json.dumps(
+            {"session_id": sid, "policy": {"source": "oneshot", "client_env_json": json.dumps(frozen)}})))
+        con.execute("insert into session_admissions (target_session_id, status, generation, payload_json) values "
+                    "(?, 'started', 1, ?)", (sid, json.dumps({"finite": True, "text": prompt})))
+    (home / "sessions" / f"{sid}.pid").write_text(str(os.getpid()))
+    log(sid, f"agent.turn_context: conversation turn: session={sid} model={model} provider={provider}")
+    if not cfg.get("no_calls"):
+        log(sid, f"agent.conversation_loop: API call #1: model={model} provider={provider} in=10 out=5")
+    if cfg.get("rotate_to"):
+        log(sid, f"agent.credential_pool: credential pool: rotated to {cfg['rotate_to']}")
+        (home / "signin.json").write_text(json.dumps({"current": cfg["rotate_to"]}))
+    if cfg.get("background"):  # a background process, as Hermes's terminal tool starts one (a child of the
+        # gateway, in the session's folder), registered in Hermes's checkpoint processes.json
+        code = (f"import time, pathlib; time.sleep({float(cfg['background'])}); "
+                f"pathlib.Path({task['output']!r}).write_text('written by a background process')")
+        bg = subprocess.Popen([sys.executable, "-I", "-B", "-c", code], cwd=here, start_new_session=True, env=tool_env,
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        reg = home / "processes.json"
+        rows = json.loads(reg.read_text()) if reg.is_file() else []
+        rows.append({"session_id": f"proc_{uuid.uuid4().hex[:12]}", "pid": bg.pid, "cwd": here, "command": "sleep",
+                     "parent_session_id": sid, "session_key": f"agent:made-up-profile:local:dm:{sid}", "owner_task_id": sid,
+                     "started_at": time.time(), "pid_scope": "host"})
+        reg.write_text(json.dumps(rows))
+    F.probe_heartbeat(cfg, tool_env)  # in the gateway's turn, where Hermes's tools run (their env)
+    F.work(task, cfg)
+    with con:
+        if not cfg.get("no_calls"):
+            con.execute("insert into session_model_usage values (?, ?, ?, '', '', '', 2)", (sid, model, provider))
+            con.execute("update sessions set api_call_count = 2, billing_provider = ? where id = ?", (provider, sid))
+        con.execute("update sessions set tool_call_count = 1, tool_names = 'terminal' where id = ?", (sid,))
+    log(sid, "agent.tool_executor: tool terminal completed (0.10s, 100 chars)")
+    if not cfg.get("no_calls"):
+        log(sid, f"agent.conversation_loop: API call #2: model={model} provider={provider} in=10 out=5")
+    log(sid, f"agent.conversation_loop: Turn ended: reason=text_response(finish_reason=stop) model={model}")
+    admission(con, sid, "terminal", "completed")
+else:
+    sys.exit(f"fake hermes: unsupported {args}")

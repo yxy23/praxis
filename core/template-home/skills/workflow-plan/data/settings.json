@@ -1,0 +1,8 @@
+{
+ "about": "Your standing settings for planning a workflow (the workflow-plan skill and the engine's catalogue read them). Each entry gives its source: when and where you said it. Empty until you decide.",
+ "planning_seat": {"seat": "Planner", "role": "coordinator", "models": [], "source": "<when and where you decided it>"},
+ "frontier_models": [],
+ "permissions": {},
+ "allowance_exception": null,
+ "ledger": null
+}

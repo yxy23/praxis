@@ -1,0 +1,7 @@
+# What each routing class means on this machine. Roles, skills and bot maps name a class, never a model;
+# this file is the one place that names one. Replace the <...> with what your accounts offer.
+providers: [anthropic, openai]
+
+classes:
+  frontier: {provider: anthropic, program: claude, model: "<model id>"}
+  standard: {provider: openai, program: codex, model: "<model id>"}

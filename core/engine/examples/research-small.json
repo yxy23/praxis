@@ -1,0 +1,195 @@
+{
+ "job": "remote-work-briefing",
+ "objective": "A two-page briefing on whether remote work changes who gets promoted",
+ "doorway": "coordinator",
+ "planner": {
+  "seat": "planner",
+  "model": "claude-beta-2-0"
+ },
+ "plan_review": {
+  "status": "not_available",
+  "note": "GPT-1 Delta was not reachable when the plan was made"
+ },
+ "settings": {
+  "ledger": "on",
+  "deadline_seconds": 1800,
+  "failure_policy": {
+   "research": "continue"
+  },
+  "allowance_exception": null
+ },
+ "start": "research",
+ "nodes": [
+  {
+   "id": "research_a",
+   "purpose": "Find studies on remote work and promotion",
+   "seat": "researcher",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [
+    "research-survey"
+   ],
+   "tools": [
+    "zotero",
+    "openalex"
+   ],
+   "reads": [
+    "materials/question.md"
+   ],
+   "deliverable": {
+    "name": "findings-a.md",
+    "done": "at least five findings, each with a citation"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the review checks every claim in the briefing against these findings",
+   "estimate_minutes": 20
+  },
+  {
+   "id": "research_b",
+   "purpose": "Find studies on remote work and promotion, searched independently",
+   "seat": "economist",
+   "model": "gpt-1.1-gamma",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [
+    "research-survey"
+   ],
+   "tools": [
+    "openalex",
+    "semantic-scholar"
+   ],
+   "reads": [
+    "materials/question.md"
+   ],
+   "deliverable": {
+    "name": "findings-b.md",
+    "done": "at least five findings, each with a citation"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the review checks every claim in the briefing against these findings",
+   "estimate_minutes": 20
+  },
+  {
+   "id": "extra_search",
+   "purpose": "Search further where the two searches came up short",
+   "seat": "researcher",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [
+    "research-survey"
+   ],
+   "tools": [
+    "web-search",
+    "openalex"
+   ],
+   "reads": [
+    "research"
+   ],
+   "deliverable": {
+    "name": "extra-findings.md",
+    "done": "two further findings not already found, with citations"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the review checks every claim in the briefing against these findings",
+   "estimate_minutes": 10
+  },
+  {
+   "id": "write",
+   "purpose": "Write the two-page briefing",
+   "seat": "writer",
+   "model": "claude-beta-2-0",
+   "route": "claude-fable",
+   "account": "personal",
+   "skills": [
+    "briefing"
+   ],
+   "tools": [],
+   "reads": [
+    "materials/question.md",
+    "research",
+    "extra_search",
+    "review"
+   ],
+   "deliverable": {
+    "name": "briefing.md",
+    "done": "two pages; every claim cites a finding"
+   },
+   "inspected_by": "review",
+   "estimate_minutes": 15
+  },
+  {
+   "id": "review",
+   "purpose": "Inspect the briefing by yourself: check every claim in it against the findings, mark each claim supported, unsupported or wrong, and give one verdict (accept or revise). Start no other agent, and change nothing you read.",
+   "seat": "inspector",
+   "model": "gpt-1.1-gamma",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [],
+   "tools": [
+    "openalex"
+   ],
+   "reads": [
+    "write",
+    "research",
+    "extra_search"
+   ],
+   "deliverable": {
+    "name": "inspection-report.md",
+    "done": "a verdict (accept or revise) and a note on each claim"
+   },
+   "inspected_by": null,
+   "estimate_minutes": 10
+  }
+ ],
+ "groups": [
+  {
+   "id": "research",
+   "purpose": "Search the literature on two models",
+   "branches": [
+    "research_a",
+    "research_b"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "research",
+   "to": "extra_search",
+   "when": "more_needed"
+  },
+  {
+   "from": "research",
+   "to": "write"
+  },
+  {
+   "from": "extra_search",
+   "to": "write"
+  },
+  {
+   "from": "write",
+   "to": "review"
+  },
+  {
+   "from": "review",
+   "to": "write",
+   "when": "not_accepted"
+  }
+ ],
+ "loops": [
+  {
+   "id": "review_loop",
+   "from": "review",
+   "to": "write",
+   "max_rounds": 3
+  }
+ ],
+ "delivers": [
+  "write",
+  "review"
+ ],
+ "unmet": [
+  "The other frontier model did not review this plan before you; you are its reviewer."
+ ]
+}

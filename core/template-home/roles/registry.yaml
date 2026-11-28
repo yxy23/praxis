@@ -1,0 +1,7 @@
+# The only list of which role may use which skill. ROLE.md is the source; keep the two in step.
+roles:
+  - id: coordinator
+    name: Alex
+    kind: institutional
+    skills: [briefing, pre-meeting-brief, quick-capture, handoff]
+    loaders: []

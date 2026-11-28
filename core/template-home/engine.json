@@ -1,0 +1,15 @@
+{
+ "schema": "praxis-engine-config-v2",
+ "about": "The workflow engine's settings for this machine (core/engine/home.py reads them). Never put a credential here. Until send_guard names your guard, no agent can start. Add python (an interpreter with Burr), d2, the identity that proves each account, each route's settings (the models it may run among them), orca and brief_bounds as guide/workflows.md and WORKFLOWS.md describe.",
+ "accounts": {
+  "work": {"words": "on your work account", "provider": "anthropic"},
+  "personal": {"words": "on your personal account", "provider": "anthropic"},
+  "openai": {"words": "on your OpenAI account", "provider": "openai"}
+ },
+ "routes": {
+  "hermes-opus": {"account": "work", "models": ["<model id>"]},
+  "claude-fable": {"account": "personal", "models": ["<model id>"]},
+  "orca-openai": {"account": "openai", "models": ["<model id>"]}
+ },
+ "brief_bounds": []
+}

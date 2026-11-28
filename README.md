@@ -1,82 +1,166 @@
-# Praxis 4.5
+# Praxis 5
 
-Praxis is a collection of agents, with the skills, memory and rules that let them work together. [Orca](https://github.com/stablyai/orca) provides the interaction and coordination host. [Amplifier](https://github.com/microsoft/amplifier) supplies the graph execution engine. Praxis 4.5 connects them through runner-backed execution and a verification layer with a hash ledger, so work can be traced from its sources and code to its runs and outputs.
+Praxis is context, memory and skills for a person who works with several AI agents. It gives every agent the same
+picture of who the person is and what matters, one record of what happened, and written procedures for the work.
 
-This public edition contains the generic runner and agent-integration source, seven technical/source methods, and installation tooling. Personal workflows and their related skills, templates, examples and records are excluded as whole categories.
+- **Context** is what an agent must know before it acts: who the person is, what matters this year, the standing
+  rules.
+- **Memory** is what persists between sessions: what is open, what was decided, what each role and skill has
+  learned. There is one record. An agent program's own memory is only a cache.
+- **Skills** are procedures for one kind of work each: prepare a meeting, fetch and read a paper, survey a
+  literature, put a draft before independent critics.
+- **Roles** use skills. A role is a standing responsibility (a chief of staff, a literature researcher, a
+  verifier), with decision rights. It is not a model and not a product.
+- **Bots are doorways to roles.** The same role can be reached from a coding agent, a terminal command or a chat
+  bot. Every doorway is generated from the role and holds nothing of its own.
 
-```mermaid
-flowchart LR
-  P[Praxis: agents, skills, memory and rules] --> O[Orca: interaction and coordination]
-  O --> A[Amplifier runner: graph execution]
-  A --> R[Results and artifacts]
-  V[Verification and traceability: identifiers and hash ledger] --- P
-  V --- O
-  V --- A
-  V --- R
+Praxis is multi-agent and multi-model by design. Skills and roles never name a model or a product. A routing
+class (`frontier`, `standard`) is mapped to a model in one file of the person's home, so the same role can run on
+different providers, and a reviewer can run on a different provider from the author it reviews.
+
+Three connections are optional: [Hermes](guide/connections.md#hermes) (chat bots and scheduled jobs),
+[Orca](guide/connections.md#orca) (a workspace for terminal agents) and [Obsidian](guide/connections.md#obsidian)
+(a notes folder as the knowledge store). Praxis works without any of them.
+
+## The three places
+
+```text
+  this repository                 your private home              your knowledge store
+  (the public core)               (~/Praxis by default)          (a folder of notes)
+ +-----------------------+       +------------------------+      +----------------------+
+ | contracts             |       | context: who you are,  |      | papers, notes,       |
+ | public skills         | ----> |   your rules           |      | projects, ideas      |
+ | shared tool           | read  | memory: one record     | ---> | written as linked    |
+ |   interfaces          |  by   | roles and bot maps     | feeds| notes                |
+ | adapters, connections |       | private skill overlays |      |                      |
+ | checks and tests      |       | doorways (generated)   |      | never holds Praxis's |
+ +-----------------------+       +------------------------+      | own records          |
+                                                                 +----------------------+
 ```
 
-Praxis adapters connect agent contracts to the host and engine. The hash ledger records identity and integrity; contract checks and substantive review establish different things. A matching hash does not make a claim correct. Individual skills can also run without Amplifier when their task needs no graph execution.
+The **public core** is this repository. Its code, skills and guides are the same for everyone and hold no personal
+data. The **private
+home** is yours alone: your context, memory, roles, bot maps and the private parts of skills. It is never published
+and never lives inside the notes folder. The **knowledge store** holds what lasts: papers, notes, projects, ideas.
+Praxis writes there what proves lasting, as linked notes, and keeps its own run records out of it.
 
-## Run the 4.5 engine
+## What is in this repository
 
-The public runner prepares the pinned [Amplifier DOT runner engine](https://github.com/microsoft/amplifier-bundle-dot-runner) and exercises graph execution with synthetic workers. On macOS arm64 with Python 3.14:
+- `core/contracts/`: the rules every part follows: context, memory, skills, tools, roles, bots, routines, the engine.
+- `core/skills/`: 26 public skills (23 in `core/skills/`, 1 in `core/skills/meta/`, 2 in `extensions/obsidian/`),
+  of which the two workflow skills are held. `MANIFEST.md` lists each with its purpose.
+- `core/references/`: material several skills share.
+- `core/tools/`: the shared tool interfaces (`TOOL.md` files), the contract checker and the release check.
+- `core/context/loaders/`: two public context loaders (a paper, a project).
+- `core/template-home/`: a small, generic home to copy.
+- `adapters/`: the `praxis` command and the builders that generate each product's doorways from a home.
+- `extensions/`: the Hermes and Obsidian connections.
+- `tests/` and the `test_*.py` files beside the tools: tests that need no real agent.
+- `core/engine/`: the workflow engine, which runs a job as a graph of agents after one checkpoint. `WORKFLOWS.md` is
+  its setup guide and [workflows](guide/workflows.md) explains it.
+
+`experiments/ingolstadt/` and `papers/icis-2026/` are the Ingolstadt experiment's evidence record and its paper
+supplement, made with release 4.5 and kept here unchanged; they describe 4.5, not 5.0. The three `verify_*.py`
+scripts in `experiments/ingolstadt/` need the 4.5 release's asset files, which are attached to the 4.5 release and
+are not in this tree.
+
+What is deliberately not here: anyone's context, memory, people, roles, bot maps, private skills or overlays; the
+implementations of the shared tools on a particular machine; run records and logs. Those live in a private home.
+
+## Quick start
+
+You need Python 3.9 or later and git. No package is installed. The quick start below was run with Python 3.9 and 3.15 on macOS.
+The workflow engine alone needs more (a Python with Burr, and the agent programs its routes start); see
+[workflows](guide/workflows.md).
 
 ```sh
-python3 scripts/prepare-engine.py --download --destination "$PWD/.praxis-engine"
-python3 scripts/praxis-runner.py rehearse --engine-root "$PWD/.praxis-engine" --output "$PWD/.praxis-rehearsal"
+git clone <repository-url> praxis-source
+cd praxis-source
+cp -R core/template-home ~/Praxis
+alias px="python3 $PWD/adapters/praxis_cli.py"
+px check
 ```
 
-Run these from a clone of this repository. The [runner guide](services/praxis45/PUBLIC-RUNTIME.md) explains dependency verification, offline setup, supported platforms and the additional configuration for native agents. The rehearsal uses the real graph engine with synthetic operations; it does not launch agents or activate a service.
+`px check` runs the contract checker on this repository and on your home, and the release check. Then replace the
+`<...>` placeholders in `~/Praxis/praxis.yaml` and `~/Praxis/context/`, and build the doorways.
 
-## General adaptive tasks
-
-Configured rooms can use `/adaptive <objective>` for writing, editable slides,
-code and tests, website builds, and explicitly requested publication. General
-`native_task` nodes bind actual outputs, repeatable checks and workspace/tool
-scope to the original request. The runner captures output bytes, verifies them,
-and can reconcile a settled failed check without relaunching or republishing.
-Read the [task guide](services/praxis45/ADAPTIVE-TASKS.md) for authority, source
-snapshots, publication readback, continuation and the fictional example.
-Native use still requires your own host, tools, accounts and registries; this
-public update does not include personal workflows or live-run records.
-
-## Use an individual skill
-
-Browse the [skill catalog](docs/user-guide.md), configure the tools needed by the selected skill, and follow the [installation guide](docs/deploying.md). Claude Code and Codex consume the same `SKILL.md` procedures. Runtime-specific entry points do not change a skill's evidence or authorization requirements.
+**Read the [known installer limits](#known-limits) before running install or install --check. Both write files; under
+the conditions described below they can overwrite files outside the installation.**
 
 ```sh
-git clone https://github.com/yxy23/praxis.git
-cd praxis
-cp templates/user-config-template.sh ~/.praxis-config.sh
-# Edit the copied configuration for your own workspace.
-export PRAXIS_CONFIG_FILE="$HOME/.praxis-config.sh"
-bash scripts/install-skill.sh convert
+git -C ~/Praxis init -b main && git -C ~/Praxis add -A && git -C ~/Praxis commit -m "my home"
+mkdir -p ~/.claude/skills ~/.claude/agents ~/.agents/skills ~/.codex ~/.local/bin
+px install --by <your name>
+px sync
+px status
 ```
 
-Then ask the active assistant to use `convert` on a document. The [installation guide](docs/deploying.md) also shows a disposable destination for trying the installer before changing your normal skill folders.
+`px install` builds one installed copy from your clone and your home (a git repository of its own) and switches
+the agents to it; `px status` names it and any difference from it; `px rollback --by <your name>` goes back to
+the previous one. A rollback is one step back each time, so it is not safe to repeat blindly: after one whose answer
+was lost, asking again steps back again and can make active the version just left. First read `current`,
+`previous` and the last switch with `px status`, and stop if that read is incomplete. What an install stopped part-way
+leaves, and how the next `px install` or `px rollback` finishes it, is in [getting started](guide/getting-started.md).
 
-The methods can be used individually. Depending on the method, supply a document converter, reference manager, Markdown corpus, PDF tooling or semantic index. Their setup sections name those dependencies.
+`px sync` links the skills into the home and into your user-level skill folders, writes one agent file per role,
+writes the entry files, and writes one terminal command per bot. It overwrites `~/.claude/CLAUDE.md` and
+`~/.codex/AGENTS.md`, keeping a dated copy of any earlier version beside them. Read
+[getting started](guide/getting-started.md) before running it on a machine where you already use those programs.
 
-## Runtime source
+To try a skill's tool, point the knowledge store at a folder of notes and ask for a note's links:
 
-The 4.5 source separates the Praxis agent collection, Orca coordination, Amplifier execution, and verification/traceability. VS Code can provide another interaction surface for an assistant; this does not imply it supplies Orca's native orchestration features. The shipped adapters must be matched to the host and engine capabilities actually available.
+```sh
+mkdir -p ~/Notes
+printf '# First note\n\nSee [[Second note]].\n' > ~/Notes/"First note.md"
+printf '# Second note\n' > ~/Notes/"Second note.md"
+px connect obsidian --vault ~/Notes
+python3 extensions/obsidian/connector.py links "First note"
+```
 
-The source includes named-role routing, room coordination, worker dispatch, evidence records, constrained graph execution, and Deep Research/Fact Check components. Running an institutional deployment requires your own registries, policies, host capabilities and external engine dependencies.
+The Obsidian app is not needed for this: the connector reads the Markdown files.
 
-Read [architecture](docs/architecture.md), [verification and traceability](docs/verification-traceability.md), [features and limits](docs/features-and-limits.md), and [configuration](docs/configuration.md) before using the runtime. Source publication, local tests, installation and a successful live workflow are separate claims.
+## Status
 
-## Versions and migration
+**In daily use:** the contracts and the checker; the private home with its handles; the doorway builders for Claude
+Code and Codex; the Hermes connection (one profile per bot); the Obsidian connector; the release check.
 
-The [release history](docs/release-history.md) explains the 1.x, 2.x, 3.x, 4.x and 4.5 generations. The [migration guide](docs/migration.md) explains the narrower public catalog. The same category exclusions apply to historical material; a version label does not exempt an artifact from review.
+**New in this release, with little use so far:** the workflow engine. Its tests pass against stand-in programs, and
+it has run real agents on all three routes, but on one machine only. Its two skills are held. See
+[workflows](guide/workflows.md).
 
-## Ingolstadt experiment
+**Written but not yet proven:** the routine contract (scheduled work, one record per occurrence); its records tool is
+not in this repository. The bare test in `tests/BARE-TEST.md`, which proves that Praxis works with no connection at
+all, has not been run for this release. Several skills have been used rarely or not at all outside one home.
 
-The [Ingolstadt archive](experiments/ingolstadt/README.md) preserves all 1,532,391 journal events, scientific code, results and supporting records within a disclosed publication boundary. Local path fields are projected to portable locators; original hash commitments and a separate public chain make that change explicit. Large evidence files are distributed as checked release assets. Download the [four evidence assets](https://github.com/yxy23/praxis/releases/tag/public/v4.5.0); the archive index gives checksums and verification commands. The [publication receipt](experiments/ingolstadt/PUBLICATION.json) records successful anonymous downloads and matching SHA-256 hashes.
+**Designed but not built:** the Orca connection as a generated room; saved workflow bundles.
 
-The [ICIS supplementary materials](papers/icis-2026/README.md) retain the exact submitted PDF, including author attribution and contact information.
+## Known limits
 
-## Publishing model
+Known installer limits in 5.0.0. Both `px install` and `px install --check` create and write a temporary build
+directory under the installation root. This version derives part of its record of the build's contents from a later
+inventory, rather than retaining the expected contents from every write. Files added or changed by another process
+before that inventory can therefore be accepted into an installation, or removed when the build is discarded,
+including after a successful check or a validation failure. A successful manifest check does not distinguish those
+contents from what the build was intended to produce.
 
-The public repository is a deliberate projection of a private canonical source. Its [publishing policy](docs/publishing-policy.md) defines the boundary. Personal knowledge, account values, correspondence and credentials are excluded. Scientific evidence is published only as an explicitly reviewed archive with source identity, public hashes and disclosed redactions; runtime records are not included automatically.
+Some composition writes also follow a symbolic link placed at a build-file name. This can overwrite a file outside the
+build directory, even when the command subsequently refuses and never switches the active installation. `--check`
+builds files too; it is not a read-only operation.
 
-Licensed under the [MIT License](LICENSE). Retain separate notices for any included upstream material.
+The reproduced failures involved another writer changing the in-progress build directory. Keep that directory private
+to the build and prevent other processes from changing it while the command runs. The install lock serializes
+cooperating install and rollback commands; it does not exclude editors, synchronizers or other programs. Running as
+one person is not evidence that there is no other writer.
+
+Some replacements and removals have a further interval between checking a file and renaming or unlinking it. Those
+checks are not atomic conditional operations: a concurrent change during that interval is not guaranteed to be
+preserved. This limitation also applies to affected destinations outside the build directory. A correction to the
+build's record and writes is in progress; it is not included or cleared in this release.
+
+Read [concepts](guide/concepts.md), [structure](guide/structure.md), [skills](guide/skills.md),
+[roles and bots](guide/roles-and-bots.md), [connections](guide/connections.md), [safety](guide/safety.md) and
+[from Praxis 4 to 5](guide/from-4-to-5.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

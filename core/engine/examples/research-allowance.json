@@ -1,0 +1,161 @@
+{
+ "job": "remote-work-briefing-anthropic-only",
+ "objective": "The same two-page briefing, run while OpenAI has no allowance left",
+ "doorway": "assistant",
+ "planner": {
+  "seat": "planner",
+  "model": "claude-beta-2-0"
+ },
+ "plan_review": {
+  "status": "not_available",
+  "note": "the other frontier model is on OpenAI, which has no allowance left this week"
+ },
+ "settings": {
+  "ledger": "off",
+  "deadline_seconds": 1800,
+  "failure_policy": {
+   "research": "stop"
+  },
+  "allowance_exception": {
+   "provider": "anthropic",
+   "reason": "OpenAI has no allowance left this week. Anthropic has enough credit for both, so Alpha inspects Beta's briefing as a separate agent that did not write it."
+  }
+ },
+ "start": "research",
+ "nodes": [
+  {
+   "id": "research_a",
+   "purpose": "Find studies on remote work and promotion",
+   "seat": "researcher",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [
+    "research-survey"
+   ],
+   "tools": [
+    "zotero",
+    "openalex"
+   ],
+   "reads": [
+    "materials/question.md"
+   ],
+   "deliverable": {
+    "name": "findings-a.md",
+    "done": "at least five findings, each with a citation"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the review checks every claim in the briefing against these findings",
+   "estimate_minutes": 20
+  },
+  {
+   "id": "research_b",
+   "purpose": "Find studies on remote work and promotion, searched independently",
+   "seat": "a new combination: Beta with the survey skill",
+   "model": "claude-beta-2-0",
+   "route": "claude-fable",
+   "account": "personal",
+   "skills": [
+    "research-survey"
+   ],
+   "tools": [
+    "openalex"
+   ],
+   "reads": [
+    "materials/question.md"
+   ],
+   "deliverable": {
+    "name": "findings-b.md",
+    "done": "at least five findings, each with a citation"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the review checks every claim in the briefing against these findings",
+   "estimate_minutes": 20
+  },
+  {
+   "id": "write",
+   "purpose": "Write the two-page briefing",
+   "seat": "writer",
+   "model": "claude-beta-2-0",
+   "route": "claude-fable",
+   "account": "personal",
+   "skills": [
+    "briefing"
+   ],
+   "tools": [],
+   "reads": [
+    "materials/question.md",
+    "research",
+    "review"
+   ],
+   "deliverable": {
+    "name": "briefing.md",
+    "done": "two pages; every claim cites a finding"
+   },
+   "inspected_by": "review",
+   "estimate_minutes": 15
+  },
+  {
+   "id": "review",
+   "purpose": "Inspect the briefing by yourself: check every claim in it against the findings, mark each claim supported, unsupported or wrong, and give one verdict (accept or revise). Start no other agent, and change nothing you read.",
+   "seat": "inspector",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [],
+   "tools": [
+    "openalex"
+   ],
+   "reads": [
+    "write",
+    "research"
+   ],
+   "deliverable": {
+    "name": "inspection-report.md",
+    "done": "a verdict (accept or revise) and a note on each claim"
+   },
+   "inspected_by": null,
+   "estimate_minutes": 10
+  }
+ ],
+ "groups": [
+  {
+   "id": "research",
+   "purpose": "Search the literature on two models",
+   "branches": [
+    "research_a",
+    "research_b"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "research",
+   "to": "write"
+  },
+  {
+   "from": "write",
+   "to": "review"
+  },
+  {
+   "from": "review",
+   "to": "write",
+   "when": "not_accepted"
+  }
+ ],
+ "loops": [
+  {
+   "id": "review_loop",
+   "from": "review",
+   "to": "write",
+   "max_rounds": 2
+  }
+ ],
+ "delivers": [
+  "write",
+  "review"
+ ],
+ "unmet": [
+  "No OpenAI model is used: OpenAI has no allowance left (see the allowance exception)."
+ ]
+}

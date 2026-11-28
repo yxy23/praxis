@@ -1,0 +1,22 @@
+# Terms the release check (core/tools/check_release.py) looks for in the public tree. These are invented examples;
+# replace them with your own: your names, your organisation, the people and places in your private files.
+# One term per line, matched as a whole word, ignoring case. A line starting with = matches exact case.
+[fail]
+Robin Ashgrove
+Ashgrove
+Harbourview Institute
+Northgate Review
+=Larkspur
+[decide]
+# Terms you have not yet judged: reported, not failed. A persona name you may want public, for example.
+Alex
+[allow]
+# <file>: <term>, for a match you have read and found generic. The template home ships inside the public tree, so
+# its own invented terms are found there; these lines record that. Delete them when you replace the terms above.
+core/template-home/context/private-terms.txt: Robin Ashgrove
+core/template-home/context/private-terms.txt: Ashgrove
+core/template-home/context/private-terms.txt: Harbourview Institute
+core/template-home/context/private-terms.txt: Northgate Review
+core/template-home/context/private-terms.txt: Larkspur
+core/template-home/skills/briefing/rules.private.md: Harbourview Institute
+core/template-home/skills/briefing/rules.private.md: Northgate Review

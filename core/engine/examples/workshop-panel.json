@@ -1,0 +1,267 @@
+{
+ "job": "workshop-feedback",
+ "objective": "Written feedback on every submission to a research workshop, and one synthesis for the organizers",
+ "doorway": "coordinator",
+ "planner": {
+  "seat": "planner",
+  "model": "claude-beta-2-0"
+ },
+ "plan_review": {
+  "status": "reviewed",
+  "model": "gpt-1-delta",
+  "note": "asked for a second reader whenever an assessment is unclear, and for a two-model panel on the synthesis"
+ },
+ "settings": {
+  "ledger": "on",
+  "deadline_seconds": 1800,
+  "allowance_exception": null,
+  "failure_policy": {
+   "per_submission": "continue",
+   "panel": "continue"
+  }
+ },
+ "start": "intake",
+ "nodes": [
+  {
+   "id": "intake",
+   "purpose": "List the submissions in the folder, one item each",
+   "seat": "researcher",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [
+    "reading"
+   ],
+   "tools": [
+    "zotero"
+   ],
+   "reads": [
+    "materials/submissions.md"
+   ],
+   "deliverable": {
+    "name": "submissions.md",
+    "done": "one line per submission, with its file"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "each assessment works from the submission itself, so a wrong line shows up there",
+   "estimate_minutes": 10
+  },
+  {
+   "id": "assess",
+   "purpose": "Assess one submission: contribution, method, fit to the workshop",
+   "seat": "economist",
+   "model": "gpt-1.1-gamma",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [
+    "synthesize"
+   ],
+   "tools": [
+    "openalex"
+   ],
+   "reads": [
+    "materials/submissions.md",
+    "intake"
+   ],
+   "deliverable": {
+    "name": "assessment.md",
+    "done": "a one-page assessment that says clear or unclear"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the panel reads every assessment when it inspects the synthesis",
+   "estimate_minutes": 15,
+   "choices": [
+    "clear",
+    "unclear"
+   ]
+  },
+  {
+   "id": "second_read",
+   "purpose": "Read an unclear submission again, independently",
+   "seat": "organization-theorist",
+   "model": "claude-alpha-1-0",
+   "route": "hermes-opus",
+   "account": "work",
+   "skills": [
+    "reading"
+   ],
+   "tools": [],
+   "reads": [
+    "materials/submissions.md",
+    "assess"
+   ],
+   "deliverable": {
+    "name": "second-read.md",
+    "done": "a second assessment that settles the doubt"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "the panel reads every second reading with the synthesis",
+   "estimate_minutes": 15
+  },
+  {
+   "id": "synthesize",
+   "purpose": "Write the feedback to each author and one synthesis for the organizers",
+   "seat": "writer",
+   "model": "claude-beta-2-0",
+   "route": "claude-fable",
+   "account": "personal",
+   "skills": [
+    "briefing"
+   ],
+   "tools": [],
+   "reads": [
+    "per_submission",
+    "check",
+    "panel"
+   ],
+   "deliverable": {
+    "name": "feedback.md",
+    "done": "one paragraph per submission and a two-page synthesis; every judgement traced to an assessment"
+   },
+   "inspected_by": "check",
+   "estimate_minutes": 25
+  },
+  {
+   "id": "check",
+   "purpose": "Inspect the feedback by yourself: check that every judgement in it is traced to an assessment, list each judgement that is not, and give one verdict (accept or revise). Start no other agent, and change nothing you read.",
+   "seat": "inspector",
+   "model": "gpt-1.1-gamma",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [],
+   "tools": [],
+   "reads": [
+    "synthesize",
+    "per_submission"
+   ],
+   "deliverable": {
+    "name": "trace-check.md",
+    "done": "a verdict (accept or revise) and the untraced judgements"
+   },
+   "inspected_by": null,
+   "not_inspected_because": "a first-pass check; the panel inspects the synthesis that follows from it",
+   "estimate_minutes": 10
+  },
+  {
+   "id": "panel_a",
+   "purpose": "Inspect the feedback and the synthesis by yourself, as a workshop chair would, and give one verdict (accept or revise) with reasons. Start no other agent, and change nothing you read.",
+   "seat": "computational-scientist",
+   "model": "gpt-1.1-gamma",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [],
+   "tools": [],
+   "reads": [
+    "synthesize",
+    "per_submission"
+   ],
+   "deliverable": {
+    "name": "panel-a.md",
+    "done": "a verdict (accept or revise) with reasons"
+   },
+   "inspected_by": null,
+   "estimate_minutes": 10
+  },
+  {
+   "id": "panel_b",
+   "purpose": "Inspect the feedback and the synthesis by yourself, for fairness and tone, and give one verdict (accept or revise) with reasons. Start no other agent, and change nothing you read.",
+   "seat": "inspector",
+   "model": "gpt-1-delta",
+   "route": "orca-openai",
+   "account": "openai",
+   "skills": [],
+   "tools": [],
+   "reads": [
+    "synthesize",
+    "per_submission"
+   ],
+   "deliverable": {
+    "name": "panel-b.md",
+    "done": "a verdict (accept or revise) with reasons"
+   },
+   "inspected_by": null,
+   "estimate_minutes": 10
+  }
+ ],
+ "groups": [
+  {
+   "id": "per_submission",
+   "purpose": "Assess every submission",
+   "branch": [
+    "assess",
+    "second_read"
+   ],
+   "for_each": {
+    "from": "intake",
+    "item": "submission",
+    "max_items": 30,
+    "at_once": 5,
+    "if_none": "deliver"
+   }
+  },
+  {
+   "id": "panel",
+   "purpose": "Two inspectors on two models",
+   "branches": [
+    "panel_a",
+    "panel_b"
+   ],
+   "accept_rule": "all"
+  }
+ ],
+ "edges": [
+  {
+   "from": "intake",
+   "to": "per_submission"
+  },
+  {
+   "from": "assess",
+   "to": "second_read",
+   "when": "choice",
+   "is": "unclear"
+  },
+  {
+   "from": "per_submission",
+   "to": "synthesize"
+  },
+  {
+   "from": "synthesize",
+   "to": "check"
+  },
+  {
+   "from": "check",
+   "to": "synthesize",
+   "when": "not_accepted"
+  },
+  {
+   "from": "check",
+   "to": "panel"
+  },
+  {
+   "from": "panel",
+   "to": "synthesize",
+   "when": "not_accepted"
+  }
+ ],
+ "loops": [
+  {
+   "id": "trace_loop",
+   "from": "check",
+   "to": "synthesize",
+   "max_rounds": 3
+  },
+  {
+   "id": "panel_loop",
+   "from": "panel",
+   "to": "synthesize",
+   "max_rounds": 12,
+   "reason": "up to twelve rounds, because the feedback goes to every author"
+  }
+ ],
+ "delivers": [
+  "synthesize",
+  "panel_a",
+  "panel_b"
+ ],
+ "unmet": []
+}

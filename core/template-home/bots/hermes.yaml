@@ -1,0 +1,4 @@
+# Doorways to roles in Hermes, one Hermes profile per bot. None yet; add entries in the same form as bots/orca.yaml
+# when you connect Hermes. `px sync` reads this file, so keep it even when it is empty.
+extension: hermes
+bots: []
