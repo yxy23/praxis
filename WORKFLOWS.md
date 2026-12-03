@@ -67,7 +67,12 @@ px job unresolved                         # read only: anything running or not a
 ```
 
 Or let the planning seat plan it: `px job plan request.md --id my-job` starts the seat on its route (a Claude Code seat in
-an Orca terminal the principal can see); when it finishes, its plan is checked and put at the checkpoint. After a send back,
+an Orca terminal the principal can see); when it finishes, its plan is checked and put at the checkpoint. The planning
+procedure, `workflow-plan`, stays held (its `RELEASE-HOLD`): no installation composes it, and only this seat gets it.
+From an installation, `px job plan` binds the seat to that installation's own copy of the skill's source
+(`code/core/skills/workflow-plan`), each file checked against the installation's manifest and recorded in the attempt
+and its brief; a home's private overlay for the skill, or anything that cannot be shown, refuses the plan before the
+seat starts. From a checkout the seat reads the skill where it is. After a send back,
 `px job plan my-job --again` re-plans with their words, and they answer the new version. If the driver dies while work
 runs, `px job go my-job` picks the job up again: agents still running are waited for, and an agent whose fate cannot
 be told is not started again until the principal says `px job retry my-job PIECE`. If the planning seat's finisher is lost,

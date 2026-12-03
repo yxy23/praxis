@@ -92,6 +92,8 @@ is the subject of the skill; list it in the frontmatter as `about: [Keynote]`.
 
 Universal skills: `core/skills/<name>/`. Skills that only make sense with one connection: `extensions/<name>/skills/<skill>/`.
 Private skills: `<home>/skills/<name>/`. What a skill learns from use is appended to `{memory:skills}`, one file per skill.
+A skill that belongs to a bundle lives in its `skills/<skill>/` (bundle.md) and is otherwise a public or private skill
+like any other.
 
 A `RELEASE-HOLD` file beside `SKILL.md` keeps reviewable source out of generated skill discovery and suppresses
 its shared role instructions. Checkers still inspect the source. Remove that one marker only after independent

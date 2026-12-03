@@ -1,9 +1,0 @@
-# Doorways to roles in this product. A route is a routing class from models.yaml, never a model name.
-# `px sync` turns each entry into a terminal command named after the bot: `alex` starts this role.
-extension: orca
-bots:
-  - role: coordinator
-    name: Alex
-    route: frontier
-    provider: anthropic
-    channels: [terminal]

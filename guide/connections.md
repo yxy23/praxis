@@ -16,12 +16,15 @@ What Praxis adds: `extensions/hermes/build.py` reads `bots/hermes.yaml` in the h
 - writes the profile's identity file (`SOUL.md`) from the role: who the role is, what to read first, the handles,
   the effect classes, and where lessons go.
 
-It never reads Hermes's own secrets or sign-in files. `px sync` runs it only on the primary machine (the one with
-`state/primary`) and only when the `hermes` command is installed. Each profile chooses its own provider and model in
-Hermes; record the choice in `models.yaml` so there is one place to look.
+It never reads Hermes's own secrets or sign-in files. `px sync` runs it only when Hermes is connected (a bot in
+`bots/hermes.yaml`), on the primary machine (the one with `state/primary`), and when the `hermes` command is
+installed. Each profile chooses its own provider and model in Hermes; record the choice in `models.yaml` so there is
+one place to look.
 
-The template home's `bots/hermes.yaml` is empty. Add an entry in the same form as `bots/orca.yaml` to make a Hermes
-doorway.
+The template home connects no product. `px connect hermes --roles ID,... --by <your name>` writes
+`bots/hermes.yaml`, one bot per role; it is refused unless `hermes` is on the `PATH` and this is the primary machine.
+`px disconnect hermes --by <your name>` removes that map and deletes no Hermes profile: it names them, for you to
+delete in Hermes if you want.
 
 Scheduling a routine through Hermes, and checking each occurrence's record, needs a routine records tool that is not
 part of this repository. See the routine contract, `core/contracts/routine.md`.
@@ -33,12 +36,18 @@ run the send guard in its tool hooks, failing closed, and pass the engine's cust
 ## Orca
 
 [Orca](https://github.com/stablyai/orca) is a desktop app for running agents that work in a terminal, such as
-Claude Code and Codex, side by side. `bots/orca.yaml`
-in the home lists the roles that should have a terminal command: `px sync` writes one per bot (`alex`), which starts
-the agent program named by the bot's provider, in the home, as that role. The commands work in any terminal, with
-or without Orca.
+Claude Code and Codex, side by side, and for chat bots. Terminal commands are not part of this connection:
+`bots/terminal.yaml` in the home lists the roles that get one, and `px sync` writes one per bot (`alex`), which
+starts the agent program named by the bot's provider, in the home, as that role. The commands work in any terminal,
+with or without Orca.
 
-A generated Orca room for the roles is designed but not built.
+`px connect orca --roles ID,... --by <your name>` writes `bots/orca.yaml`, one Orca bot expected per role. `px sync`
+then writes each bot's page from its role, only over a page it wrote itself or one you adopted
+(`px connect orca --adopt NAME`), and lists in `state/orca/pending.md` every change only you can make in Orca:
+creating, removing or setting up a bot, setting its agent or model, making a room. Praxis creates, removes and
+changes no bot, room or account in Orca, and posts nothing of its own (the room doorway, when you use one, hands the
+workflow engine's notices to its bot); rooms are made by your click in Orca, and the map may name them.
+`px disconnect orca --by <your name>` deletes nothing in Orca. The details are in `extensions/orca/README.md`.
 
 The workflow engine uses Orca for two of its routes: a piece on `claude-fable` or `orca-openai` runs in an Orca
 terminal the principal can see. See [workflows](workflows.md).
@@ -50,12 +59,12 @@ knowledge store. `extensions/obsidian/connector.py` reads it as a graph: keyword
 notes around a note, an audit of orphans and broken links, and checks that keep new notes linked.
 
 ```sh
-px connect obsidian --vault ~/Notes
+px connect obsidian --vault ~/Notes --by <your name>
 python3 extensions/obsidian/connector.py status
 ```
 
 The connector uses the Python standard library only. It never writes into the notes folder; its index is in
-`~/Praxis/state/knowledge-index/`. `px connect obsidian --off` removes the connection again.
+`~/Praxis/state/knowledge-index/`. `px disconnect obsidian --by <your name>` removes the connection again.
 
 Everything works with the app closed, on any folder of Markdown notes, except search by meaning through Smart
 Connections. Search by meaning has two routes. With an OpenAI-compatible embedding server named in `praxis.yaml`

@@ -24,12 +24,16 @@ class StrictRelease(unittest.TestCase):
         (self.tree / "core/skills/x/SKILL.md").write_text("A clean procedure.\n")
         (self.tree / "README.md").write_text("A tree.\n")
         self.terms = root / "terms.txt"; self.terms.write_text("Jane Roe\nJOURNALX\n[decide]\n=Rex\n")
+        # The version rule (RELEASING.md): a number not yet published, with its dated section; tested in test_versions.
+        (self.tree / "VERSION").write_text("1.0.0\n"); (self.tree / "CHANGELOG.md").write_text("## 1.0.0, 1 December 2026\n\n- First.\n")
+        self.published = root / "published"; self.published.mkdir()
+        subprocess.run(["git", "init", "-q", str(self.published)], check=True)
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def strict(self):
-        rc, out = run(self.tree, "--strict", "--terms", str(self.terms), "--json")
+        rc, out = run(self.tree, "--strict", "--terms", str(self.terms), "--json", "--published", str(self.published))
         return rc, json.loads(out)
 
     def test_clean_export_passes(self):

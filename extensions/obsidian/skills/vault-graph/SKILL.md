@@ -34,7 +34,8 @@ backlinks, hubs and shared concepts, not only notes that match the words. Graph 
 
 **Full mode**
 
-1. **Resolve seeds.** For each noun phrase: match filenames case-insensitively, ignoring punctuation, among
+1. **Resolve seeds.** For each noun phrase: match filenames case-insensitively, ignoring punctuation and Unicode
+   form (compare and union paths in the composed form, as the knowledge tools' contract says), among
    the concept, hub and project notes (by default the folders `concepts/`, `hubs/` and `projects/`; a home adds its
    own under `knowledge_kinds` in its settings); try the phrase as given, pluralized and singularized. If no
    filename matches, find files containing the phrase among those notes with `{tool:knowledge.find}` and take the top five by rank. Never merge distinct phrases into one seed.

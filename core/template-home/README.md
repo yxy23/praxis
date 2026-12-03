@@ -1,7 +1,7 @@
 # A Praxis home
 
 This folder is a private Praxis home: your context, memory, roles, bot maps and the private parts of skills. It is a
-template. Copy it to `~/Praxis`, then replace every `<...>` in `praxis.yaml` and in `context/`.
+template. `px setup` copies it to `~/Praxis` and fills in `praxis.yaml`; then replace every `<...>` in `context/`.
 
 Keep it private. Nothing in it is meant for a public repository, and it never lives inside your notes folder.
 
@@ -10,7 +10,8 @@ Keep it private. Nothing in it is meant for a public repository, and it never li
 - `context/`: what every agent reads first (`ENTRY.md`), who you are, what matters this year, your standing rules,
   and the private terms the release check looks for.
 - `roles/`: one example role and the registry that says which role may use which skill.
-- `bots/`: which roles appear in which product, and under what name.
+- `bots/`: `terminal.yaml`, the roles that get a terminal command; a product's map appears only when you connect it
+  (`px connect`).
 - `skills/`: private overlays. `skills/briefing/` is an example. `skills/workflow-plan/data/settings.json` holds
   your standing settings for planning a workflow; empty until you decide them.
 - `engine.json`: the workflow engine's settings for this machine, credential-free. No agent can start until it names

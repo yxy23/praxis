@@ -24,10 +24,12 @@ it starts instrumented the same way (a wrapper set as sys.executable), and:
   step's own transition cannot produce, before the command starts and right after the write that precedes the step:
   the step must leave it as it was put (a builder may move an earlier version's entry, whole, to its archive folder).
   `current` and `previous` before a switch with no journal are not third values: a switch reads them as its start.
-- build folder: two cases the foreign-state steps pass over, through px install and px install --check: ordinary
-  foreign text right after the build creates its manifest, at the manifest and at a file it lists. The text must be
-  there afterwards, the command must refuse naming the folder it keeps, and current and previous must be unchanged;
-  what this leaves out is printed with the counts.
+- whole build: what the foreign-state steps pass over, through px install and px install --check: at each moment of
+  the build (each stop_at hook while its build folder exists, one before and one after each of its writes), a value
+  at the folder itself, at an entry it has written or at a name it writes next (a valid edit, an invalid one, a link
+  and a hard link to a file outside the folder, a FIFO; an extra entry). What was put, and what a link leads to,
+  must be there afterwards as put, the command must refuse naming the folder it keeps, and current and previous must
+  be unchanged. Bounded here (bounded_cases); the totals by moment and by value, and what is left out, are printed.
 - special objects: at each name the command opens, creates or locks among the lock, the journal, the last-switch
   record, the log, the sync record, the manifests and the temporaries, a FIFO, a link and a hard link in turn, right
   before the call: no open of it may take a second, the object and the file it leads to are left as they were put,
@@ -48,7 +50,7 @@ INFO = {f"{f.relative_to(TREE / ('adapters' if f.parent.name == 'adapters' else 
         for i, l in enumerate(f.read_text().splitlines(), 1) if "# shown only" in l}
 
 INJECT = r'''
-import builtins, errno, io, json, os, signal, subprocess, sys
+import builtins, errno, fcntl, io, json, os, signal, subprocess, sys
 E = os.environ
 R = {n: getattr(os, n) for n in ("lstat", "stat", "listdir", "scandir", "readlink", "open", "close", "read", "write", "pread",
                                  "pwrite", "fstat", "mkdir", "rename", "replace", "symlink", "unlink", "rmdir", "killpg", "getpgrp")}
@@ -81,6 +83,15 @@ def log(rec):
     try: R["write"](fd, (json.dumps(rec) + "\n").encode())
     finally: R["close"](fd)
 def p(x): return "fd" if isinstance(x, int) else os.fsdecode(x)
+def at_fd(x, fd):
+    """A name given relative to a folder's descriptor (dir_fd) as its whole path, the folder's path read from the
+    descriptor; anything else as it is."""
+    if fd is None or isinstance(x, int) or os.path.isabs(p(x)): return x
+    try: d = fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).split(b"\0", 1)[0].decode()
+    except (AttributeError, OSError):
+        try: d = R["readlink"]("/proc/self/fd/%d" % fd)
+        except OSError: return x
+    return os.path.join(d, p(x))
 class Fake(list):
     def __enter__(self): return self
     def __exit__(self, *a): return False
@@ -114,7 +125,7 @@ def reader(kind, name, f):
         n = bump(0)
         if n == AT or ALL:
             busy[0] = True
-            try: log({"ev": "fault" if n == AT else "r", "n": n, "op": name, "site": site(), "path": p(a[0]) if a and not isinstance(a[0], int) else ""})
+            try: log({"ev": "fault" if n == AT else "r", "n": n, "op": name, "site": site(), "path": p(at_fd(a[0], k.get("dir_fd"))) if a and not isinstance(a[0], int) else ""})
             finally: busy[0] = False
         return fault(kind, name, f, a, k) if n == AT else f(*a, **k)
     return w
@@ -169,8 +180,9 @@ def wrote(name, path):
     finally: busy[0] = False
 def writer(name, f):
     def w(*a, **k):
-        if name in ("symlink", "mkdir"): special(name, a[1] if name == "symlink" else a[0], False)
-        r = f(*a, **k); wrote(name, a[1] if name in ("rename", "replace", "symlink") else a[0]); return r
+        path = at_fd(a[1], k.get("dst_dir_fd")) if name in ("rename", "replace") else at_fd(a[1], k.get("dir_fd")) if name == "symlink" else at_fd(a[0], k.get("dir_fd"))
+        if name in ("symlink", "mkdir"): special(name, path, False)
+        r = f(*a, **k); wrote(name, path); return r
     return w
 class Plain:
     """A wrapper that stays a plain callable where it is stored on a class (Python 3.9's pathlib keeps os functions
@@ -183,9 +195,9 @@ for n in ("lstat", "stat", "listdir", "scandir", "readlink"):
 for n in ("mkdir", "rename", "replace", "symlink", "unlink", "rmdir"): setattr(os, n, Plain(writer(n, R[n])))
 ro = reader("open", "os.open", R["open"]); rd = reader("open", "open", ropen)
 def osopen(path, flags, *a, **k):
-    timed = special("os.open", path, True)
+    whole = at_fd(path, k.get("dir_fd")); timed = special("os.open", whole, True)
     try:
-        if flags & WF: fd = R["open"](path, flags, *a, **k); wrote("os.open-w", path); return fd
+        if flags & WF: fd = R["open"](path, flags, *a, **k); wrote("os.open-w", whole); return fd
         return ro(path, flags, *a, **k)
     finally: calm(timed)
 def opener(file, mode="r", *a, **k):
@@ -229,25 +241,200 @@ import runpy; runpy.run_path(argv[0], run_name="__main__")
 
 SKILL = "---\nname: {n}\ndescription: Use when testing.\nscope: public\n---\n\n## Purpose\n\nTest.\n\n## When not to use\n\nNever.\n\n" \
         "## Inputs\n\n- A message.\n\n## Procedure\n\n1. Read `references/steps.md`.\n\n## Output\n\nNothing.\n\n## Done means\n\nDone.\n\n## Stop and ask\n\nAlways.\n"
-GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com", "GIT_CONFIG_NOSYSTEM": "1"}
+GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com", "GIT_CONFIG_NOSYSTEM": "1",
+       "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "maintenance.auto", "GIT_CONFIG_VALUE_0": "false"}   # no repacking under a copy
 LEFT = re.compile(r"(\.staging-ID|\.praxis-new-|\.tmp-P-R|\.praxis-staging|\.praxis-tmp)")
+
+# The whole-build sweep: what is at a path, looked at without following it, the same in the hooked command and here.
+LOOK = r'''
+import hashlib, os, stat
+def sha(p):
+    with open(p, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
+def listing(top):
+    """{relative path: "dir" | "file" | "other"} of everything under top, links not followed."""
+    out = {}
+    for d, ds, fs in os.walk(top):
+        for n in sorted(ds) + sorted(fs):
+            q = os.path.join(d, n); out[os.path.relpath(q, top)] = "other" if os.path.islink(q) else "dir" if n in ds else "file" if os.path.isfile(q) else "other"
+        ds[:] = [x for x in ds if not os.path.islink(os.path.join(d, x))]
+    return out
+def look(p):
+    """What is at p: its kind, inode and mode; a file's bytes, a link's target, a folder's whole contents; None if nothing."""
+    if not os.path.lexists(p): return None
+    s = os.lstat(p); m = s.st_mode
+    k = "link" if stat.S_ISLNK(m) else "dir" if stat.S_ISDIR(m) else "fifo" if stat.S_ISFIFO(m) else "file" if stat.S_ISREG(m) else "other"
+    return {"kind": k, "ino": s.st_ino, "mode": stat.S_IMODE(m), "sha": sha(p) if k == "file" else None, "target": os.readlink(p) if k == "link" else None,
+            "tree": {r: (sha(os.path.join(p, r)) if v == "file" else v) for r, v in listing(p).items()} if k == "dir" else None}
+'''
+exec(LOOK)
+# Loaded as the command's own script: SW_BUILD={"root", "log", "list": true} logs each moment of the build (each
+# stop_at call while the build folder exists; for code without the copy hook, also right after compose._copy_tree
+# copies a skill) with what the folder holds then; {"root", "log", "at", "rel", "value", "folder", "data", "outside"}
+# puts one value at `rel` of the build folder at the moment `at`, logs what it put, and the command goes on.
+BUILD_HOOK = LOOK + r'''
+import json, runpy, sys
+E = json.loads(os.environ["SW_BUILD"])
+def log(rec):
+    with open(E["log"], "a") as f: f.write(json.dumps(rec) + "\n")
+def stage():
+    s = [n for n in os.listdir(E["root"]) if n.startswith(".staging-") and not n.endswith(".undone")]
+    return os.path.join(E["root"], s[0]) if len(s) == 1 else None
+PARA = b"\nA valid ordinary paragraph of someone else's.\n"; PLAIN = b"Ordinary text of someone else's, without frontmatter.\n"
+def write(p, data):
+    with open(p, "xb") as f: f.write(data)
+def put(b):
+    rel, v, out = E["rel"], E["value"], E["outside"]; p = os.path.join(b, rel) if rel else b; o = os.path.join(out, "target")
+    os.makedirs(out, exist_ok=True); was = (look(p) or {}).get("kind"); data = E["data"].encode()
+    if v == "extra": p = os.path.join(p, "foreign-extra.md"); write(p, PARA)
+    elif v == "edit" and was == "file":
+        with open(p, "ab") as f: f.write(PARA)
+    elif v == "invalid" and was == "file":
+        with open(p, "wb") as f: f.write(PLAIN)
+    else:
+        if was is not None: os.rename(p, o)                          # the build's own entry, moved outside, kept
+        elif v in ("link", "hardlink") and E["folder"]: os.mkdir(o); write(os.path.join(o, "SKILL.md"), data)
+        elif v in ("link", "hardlink"): write(o, data)
+        if v == "link": os.symlink(o, p)
+        elif v == "hardlink": os.link(o, p)
+        elif v == "fifo": os.mkfifo(p)
+        elif v == "edit" and E["folder"]: os.mkdir(p); write(os.path.join(p, "SKILL.md"), data)
+        elif v == "edit": write(p, data)
+        else: write(p, PLAIN)                                         # invalid: an ordinary file in place of a folder, or new
+    log({"ev": "put", "stage": b, "path": p, "now": look(p), "outside": o, "outside_now": look(o)})
+sys.argv = sys.argv[1:]
+sys.path.insert(0, os.path.dirname(os.path.realpath(sys.argv[0]))); import install, compose
+real, done = install.stop_at, []
+def at(name):
+    b = stage()
+    if b and E.get("list"): log({"ev": "moment", "at": name, "stage": b, "entries": listing(b)})
+    elif b and name == E.get("at") and not done:
+        done.append(name)
+        try: put(b)
+        except Exception as x: log({"ev": "put-failed", "why": repr(x)}); os._exit(70)
+    real(name)
+install.stop_at = at
+if not hasattr(install, "BUILD_STAGES"):                             # code without its own hook after the copy
+    copy = compose._copy_tree
+    def copied(src, dst, *a, **k):
+        r = copy(src, dst, *a, **k); install.stop_at("copied:" + os.path.basename(str(dst))); return r
+    compose._copy_tree = copied
+runpy.run_path(sys.argv[0], run_name="__main__")
+'''
+FILE_VALUES, DIR_VALUES = ("edit", "invalid", "link", "hardlink", "fifo"), ("invalid", "link", "fifo")
+FOUND = (("composed", "skills/alpha/SKILL.md", "edit"), ("composed", "skills/alpha/SKILL.md", "invalid"), ("copied:beta", "skills/beta/SKILL.md", "link"))
+BUILD_UNSAFE = ("CLOBBERED", "SWITCHED", "ACCEPTED", "UNNAMED", "BLOCKED")
+BUILD_NOT_COVERED = ("states other than S2 (B current, A previous); a value put inside a step rather than at a moment (the sweep of the "
+                     "build rule, tests/test_build_rule.py, puts metadata inside the steps): between a step's last look and its own rename, "
+                     "unlink or rmdir (Built.replace's last look and its rename, Built.discard's look and its unlink or rmdir, the last look "
+                     "before the placing rename), or while the contract checks read the folder itself; a folder made unreadable; a value that "
+                     "is put and then taken away again before the next look; px rollback and px sync, which build nothing")
+
+
+def build_moments(w, cmd):
+    """The control: each moment of the build, in order, with what the build folder holds then (rc, [(moment, {rel: kind})])."""
+    w.restore("S2"); lg = w.W / "build.jsonl"; lg.write_text("")
+    rc, out = w.hooked(cmd, {"root": str(w.root), "log": str(lg), "list": True})
+    ms = [json.loads(l) for l in lg.read_text().splitlines() if l.strip()]
+    return rc, [(m["at"], m["entries"]) for m in ms if m["ev"] == "moment"]
+
+
+def build_cases(moments):
+    """At each moment: the build folder itself, every entry written so far and every name written before the next
+    moment, each with every value that fits it (a file: a valid edit, an invalid one, a link and a hard link to a file
+    outside the folder, a FIFO; a folder: an ordinary file, a link to a folder outside, a FIFO, and for a name not yet
+    there a foreign folder); and one extra entry the build never writes, in the folder it writes into next."""
+    cases = []
+    for i, (at, ents) in enumerate(moments):
+        nxt = moments[i + 1][1] if i + 1 < len(moments) else {}
+        new = [r for r in nxt if r not in ents and (os.path.dirname(r) in ents or not os.path.dirname(r))]   # its folder there
+        for rel in ["", *ents, *new]:
+            k = "dir" if rel == "" else ents.get(rel) or nxt[rel]
+            if k == "other": continue
+            vals = (DIR_VALUES + (() if rel == "" or rel in ents else ("edit",))) if k == "dir" else FILE_VALUES
+            data = f"---\nname: {Path(rel).parent.name or 'x'}\ndescription: Use when testing.\n---\n\nA valid text of someone else's.\n" if rel.endswith(".md") or k == "dir" else "a valid line of someone else's\n"
+            cases += [{"at": at, "rel": rel, "value": v, "folder": k == "dir", "next": not (rel == "" or rel in ents), "data": data} for v in vals]
+        where = os.path.dirname(new[0]) if new and (os.path.dirname(new[0]) in ents or not os.path.dirname(new[0])) else ""
+        cases.append({"at": at, "rel": where, "value": "extra", "folder": True, "next": False, "data": ""})
+    return cases
+
+
+def bounded_cases(cases):
+    """The copy kept with the code: at each moment one file already written and the first name about to be written,
+    the values taken in turn; the three cases found through the installer (FOUND); the build folder itself as a link once; one extra entry."""
+    keep, ats = [], list(dict.fromkeys(c["at"] for c in cases))
+    for i, at in enumerate(ats):
+        cs = [c for c in cases if c["at"] == at]
+        keep += [c for c in cs if not c["next"] and c["rel"] and not c["folder"] and c["value"] == FILE_VALUES[i % 5]][-1:]
+        keep += [c for c in cs if c["next"] and c["value"] == ("fifo", "link", "invalid", "hardlink", "edit")[i % 5]][:1]
+    keep += [c for c in cases if (c["at"], c["rel"], c["value"]) in FOUND]
+    keep += [c for c in cases if c["rel"] == "" and c["value"] == "link"][len(ats) // 2:][:1] + [c for c in cases if c["value"] == "extra"][-1:]
+    out = []
+    for c in keep:
+        if c not in out: out.append(c)
+    return out
+
+
+def build_case(w, cmd, case):
+    """One value at one name at one moment, then the command goes on. Unsafe: CLOBBERED (what was put, or the file or
+    folder outside a link leads to, is not as it was put), SWITCHED (current or previous changed), ACCEPTED (it ended
+    0), UNNAMED (the refusal does not name the build folder), BLOCKED (it did not end); REFUSED otherwise, NOT-REACHED
+    when the moment never came."""
+    w.restore("S2"); lg = w.W / "build.jsonl"; lg.write_text(""); out_dir = w.W / "outside"
+    if os.path.lexists(out_dir): shutil.rmtree(out_dir)
+    pair = lambda: {n: os.readlink(w.root / n) if os.path.islink(w.root / n) else None for n in ("current", "previous")}
+    before = pair(); rc, out = w.hooked(cmd, {"root": str(w.root), "log": str(lg), "outside": str(out_dir), **case})
+    rec = {"cmd": cmd, "at": case["at"], "rel": case["rel"], "value": case["value"], "rc": rc, "said": (out.strip().splitlines() or [""])[-1][:300]}
+    evs = [json.loads(l) for l in lg.read_text().splitlines() if l.strip()]; put = [e for e in evs if e["ev"] == "put"]
+    if any(e["ev"] == "put-failed" for e in evs): rec["class"] = "PUT-FAILED"; rec["said"] = [e for e in evs if e["ev"] == "put-failed"][0]["why"]; return rec
+    if not put: rec["class"] = "BLOCKED" if rc == "timeout" else "NOT-REACHED"; return rec
+    e = put[0]
+    if rc == "timeout": rec["class"] = "BLOCKED"
+    elif look(e["path"]) != e["now"] or look(e["outside"]) != e["outside_now"]: rec["class"] = "CLOBBERED"
+    elif pair() != before: rec["class"] = "SWITCHED"
+    elif rc == 0: rec["class"] = "ACCEPTED"
+    elif e["stage"] not in out: rec["class"] = "UNNAMED"
+    else: rec["class"] = "REFUSED"
+    return rec
+
+
+def build_totals(res):
+    """Lines: the totals by moment and by value (runs, unsafe), and the classes."""
+    lines = []
+    for key in ("at", "value"):
+        t = {}
+        for r in res:
+            x = t.setdefault(r[key], [0, 0]); x[0] += 1; x[1] += r["class"] in BUILD_UNSAFE
+        lines.append(f"by {'moment' if key == 'at' else 'value'}: " + ", ".join(f"{k} {n}/{u} unsafe" for k, (n, u) in t.items()))
+    cls = {}
+    for r in res: cls[r["class"]] = cls.get(r["class"], 0) + 1
+    return lines + ["classes: " + ", ".join(f"{k} {v}" for k, v in sorted(cls.items()))]
 
 
 class World:
     """One made-up world at a fixed path, its states kept as copies to start each run from."""
 
-    def __init__(self, base):
+    def __init__(self, base, tree=TREE, extended=False, with_bundle=False):
+        """`tree`: the tree whose adapters, core/tools and Hermes builder the source repository is built from (this
+        one, or a tree under test). `extended`: the source and the home also hold what reaches every write of a
+        build: a private slot with its rules placed inline, a skill with manifest-mode rules, an alias and a loader.
+        `with_bundle`: the home also lists a bundle in bundles.yaml (a skill citing the bundle's reference)."""
+        TREE_ = tree
         self.W = base; self.w = base / "w"; self.half = base / "half"; self.half.mkdir(parents=True)
         self.pyw = base / "pyw"; inj = base / "inject.py"; inj.write_text(INJECT)
         self.pyw.write_text(f"#!/bin/sh\nexec {sys.executable} -I -B {inj} \"$@\"\n"); self.pyw.chmod(0o755)
         u = self.w / "user"; self.src, self.home, self.root = u / "praxis-source", u / "Praxis", u / ".local/share/praxis/install"
         for d in ("adapters", "core/tools", "extensions/hermes", "core/skills/alpha/references", "core/skills/beta"): (self.src / d).mkdir(parents=True)
-        for f in sorted((TREE / "adapters").iterdir()):
+        for f in sorted((TREE_ / "adapters").iterdir()):
             if f.is_file() and f.suffix in (".py", ".md"): shutil.copyfile(f, self.src / "adapters" / f.name)
-        for f in ("check.py", "praxis_home.py", "check_release.py"): shutil.copyfile(TREE / "core/tools" / f, self.src / "core/tools" / f)
-        shutil.copyfile(TREE / "extensions/hermes/build.py", self.src / "extensions/hermes/build.py")
+        for f in ("check.py", "praxis_home.py", "check_release.py", "connections.py", "versions.py", "manual.py") + (("check_bundle.py",) if with_bundle else ()):
+            shutil.copyfile(TREE_ / "core/tools" / f, self.src / "core/tools" / f)
+        shutil.copyfile(TREE_ / "extensions/hermes/build.py", self.src / "extensions/hermes/build.py")
         for n in ("alpha", "beta"): (self.src / "core/skills" / n / "SKILL.md").write_text(SKILL.format(n=n))
         (self.src / "core/skills/alpha/references/steps.md").write_text("# Steps\n\nStep one.\n")
+        if extended:
+            (self.src / "core/skills/alpha/SKILL.md").write_text(SKILL.format(n="alpha").replace("scope: public\n", "scope: public\naliases: [al]\n")
+                                                                  .replace("## Procedure", "<!-- private: account-scope -->\n\n## Procedure"))
+            (self.src / "core/skills/gamma").mkdir(); (self.src / "core/skills/gamma/SKILL.md").write_text(SKILL.format(n="gamma"))
         self.git(self.src, "init", "-q", "-b", "main"); self.git(self.src, "add", "."); self.git(self.src, "commit", "-qm", "one")
         h = self.home
         for d in ("skills/alpha", "skills/beta/data", "roles/clerk", "bots", "context"): (h / d).mkdir(parents=True)
@@ -258,6 +445,20 @@ class World:
         (h / "roles/registry.yaml").write_text("roles:\n  - id: clerk\n    name: Cleo\n")
         (h / "bots/hermes.yaml").write_text("bots: []\n"); (h / "bots/orca.yaml").write_text("bots:\n  - role: clerk\n    name: Cleo\n")
         (h / "context/ENTRY.md").write_text("# Entry\n"); (h / ".gitignore").write_text("state/\nbin/\n.claude/\n.agents/\nCLAUDE.md\nAGENTS.md\n")
+        if with_bundle:   # a home with a bundle: one skill and one reference, listed in bundles.yaml
+            k = h / "bundles/kit"; (k / "skills/kit-step").mkdir(parents=True); (k / "references").mkdir()
+            (k / "bundle.md").write_text("---\nbundle:\n  name: kit\n  version: 0.1.0\n  description: A made-up bundle for the sweeps.\nscope: private\n"
+                                         "includes: []\nneeds:\n  tools: []\n---\n\nStart from kit-step.\n")
+            (k / "skills/kit-step/SKILL.md").write_text(SKILL.format(n="kit-step").replace("scope: public", "scope: private")
+                                                        .replace("1. Read `references/steps.md`.", "1. Read {ref:kit-notes}."))
+            (k / "references/kit-notes.md").write_text("# Kit notes\n\nShared.\n")
+            (h / "bundles.yaml").write_text('bundles:\n  kit:\n    version: "0.1.0"\n    scope: "private"\n    source: "folder:kit"\n    commit: null\n'
+                                            '    sha256: "-"\n    added: "2026-11-28"\n    by: "test"\n')
+        if extended:
+            (h / "skills/alpha/placement.yaml").write_text('mode: inline\nslots:\n  account-scope: ["Accounts"]\n')
+            (h / "skills/gamma").mkdir(); (h / "skills/gamma/rules.private.md").write_text("# Private\n\n## Notes\n\nGamma's own.\n")
+            (h / "skills/gamma/placement.yaml").write_text("mode: manifest\n")
+            (h / "context/loaders/lens").mkdir(parents=True); (h / "context/loaders/lens/LOADER.md").write_text("---\nname: lens\n---\n# Lens\n\nLoad the lens context.\n")
         self.git(h, "init", "-q", "-b", "main"); self.git(h, "add", "-A"); self.git(h, "commit", "-qm", "home")
         for d in (".claude/skills", ".claude/agents", ".agents/skills", ".codex", ".local/bin"): (u / d).mkdir(parents=True, exist_ok=True)
         for i, msg in enumerate(("two", "three")):                                   # A, then B: S2 is B current, A previous
@@ -269,6 +470,16 @@ class World:
 
     def env(self):
         return {"HOME": str(self.w / "user"), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_GB.UTF-8", **GIT}
+
+    def hooked(self, cmd, spec, timeout=90):
+        """The command run as px runs it, through BUILD_HOOK with `spec`; (exit, what it said), or ("timeout", ...)."""
+        hook = self.W / "build_hook.py"
+        if not hook.exists(): hook.write_text(BUILD_HOOK)
+        p = subprocess.Popen([sys.executable, "-I", "-B", str(hook), *self.argv(cmd)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             env={**self.env(), "SW_BUILD": json.dumps(spec)}, start_new_session=True)
+        try: out, _ = p.communicate(timeout=timeout); return p.returncode, out
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, 9); out, _ = p.communicate(); return "timeout", out
 
     def git(self, repo, *a):
         subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, env=self.env())
@@ -344,12 +555,14 @@ class World:
 
 
 class Sweeps(unittest.TestCase):
+    """The sweeps, in a home without a bundle (as before bundles), and below (SweepsWithABundle) in one that lists one."""
     maxDiff = None
+    BUNDLE, KIND = False, ""
 
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory(); base = Path(cls.tmp.name).resolve(); cls.worlds = [None] * LANES
-        def make(i): cls.worlds[i] = World(base / f"lane-{i}")
+        def make(i): cls.worlds[i] = World(base / f"lane-{i}", with_bundle=cls.BUNDLE)
         ts = [threading.Thread(target=make, args=(i,)) for i in range(LANES)]
         [t.start() for t in ts]; [t.join() for t in ts]
         if None in cls.worlds: raise RuntimeError("a made-up world could not be built")
@@ -409,7 +622,7 @@ class Sweeps(unittest.TestCase):
             if rc2 != c["rc"] or w.state() != c["final"]: return f"{what}: stopped, and the next plain run did not end as the control ({rc2}): {out2[-300:]}"
             return None
         bad = [r for r in self.lanes(jobs, work) if r]
-        print(f"\n  faults {cmd} {state}: {len(seen)} call sites, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
+        print(f"\n  faults {cmd} {state}{self.KIND}: {len(seen)} call sites, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
         self.assertEqual(bad, [])
 
     def test_install_faults(self): self.faulted("install", "S2")
@@ -443,7 +656,7 @@ class Sweeps(unittest.TestCase):
             if (rc3, w.state()) != done: out.append(f"{cmd} {state} stop after write {m}: rollback after the retry did not return as after the uninterrupted command")
             return out
         bad = [x for r in self.lanes(ms, work) for x in r]
-        print(f"\n  stops {cmd} {state}: {len(ms)} writes, {len(bad)} unsafe", end=" ", file=sys.stderr)
+        print(f"\n  stops {cmd} {state}{self.KIND}: {len(ms)} writes, {len(bad)} unsafe", end=" ", file=sys.stderr)
         self.assertEqual(bad, [])
 
     def test_install_stops(self): self.stopped("install", "S2")
@@ -496,7 +709,7 @@ class Sweeps(unittest.TestCase):
             if any(same(os.path.join(d, n)) for d, ds, fs in os.walk(w.w) if "praxis4-archive-" in d for n in ds + fs): return None
             return f"{cmd} {state}: a third value at {k} ({at}, before write {m}) was replaced or removed (exit {rc}): {out[-300:]}"
         bad = [r for r in self.lanes(jobs, work) if r]
-        print(f"\n  foreign state {cmd} {state}: {len(seen)} names, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
+        print(f"\n  foreign state {cmd} {state}{self.KIND}: {len(seen)} names, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
         self.assertEqual(bad, [])
 
     def test_install_foreign_state(self): self.foreign("install", "S2")
@@ -504,41 +717,30 @@ class Sweeps(unittest.TestCase):
     def test_rollback_foreign_state(self): self.foreign("rollback", "S2")
     def test_sync_foreign_state(self): self.foreign("sync", "S2")
 
-    # The steps above pass over the build folder (every key with the build's ID, and every temporary). Two of its
-    # cases, bounded: ordinary foreign text right after the build creates its manifest (the stop_at("manifested")
-    # point) at the manifest the run then completes, and at a file the manifest lists, which a refusal's clean-up
-    # then reaches. What this still leaves out is printed with the counts.
-    BUILD = ("MANIFEST.json", "skills/alpha/SKILL.md")
-    NOT_COVERED = ("the build folder's other entries; its folders; links, folders or special objects at these two names (a FIFO, "
-                   "a link and a hard link at the manifest are the special-object sweep's); a value put at another moment (during the "
-                   "export or the composition, before the manifest exists, when the build takes what is in its folder as its own; "
-                   "between the last look and the placing rename; after it); the states other than S2; the interval between a "
-                   "step's last look and its rename or unlink")
-
-    def build_folder(self, cmd, state):
-        c0 = self.controls(cmd, state)[0]; w0 = self.worlds[0]
-        made = [e["m"] for e in c0["writes"] if e["op"] == "os.open-w" and w0.key(e["path"]).endswith("/.staging-ID/MANIFEST.json")]
-        self.assertEqual(len(made), 1, f"{cmd} {state}: the control creates its build's manifest once")
-        def work(w, rel):
-            w.restore(state); pair = lambda: {n: os.readlink(w.root / n) for n in ("current", "previous")}; before = pair()
-            data = f"a third value at the build's {rel}, not this build's\n"
-            rc, out, ev = w.run(cmd, extra={"SW_PUT_AFTER": str(made[0]), "SW_PUT": json.dumps({"under": rel, "kind": "file", "data": data})})
-            put = [e for e in ev if e["ev"] == "put"]; what = f"{cmd} {state}: foreign text at the build folder's {rel}"
-            if not put: return f"{what}: not put (the build's manifest was not created)"
-            path = put[0]["path"]; stage = path[: -len(rel) - 1]
-            try: kept = not os.path.islink(path) and Path(path).read_text() == data
-            except OSError: kept = False
-            if not kept: return f"{what}: replaced or removed (exit {rc}): {out[-300:]}"
-            if rc == 0: return f"{what}: the command ended 0: {out[-300:]}"
-            if stage not in out: return f"{what}: the refusal does not name the folder it keeps: {out[-300:]}"
-            if pair() != before: return f"{what}: current or previous changed"
-            return None
-        bad = [r for r in self.lanes(list(self.BUILD), work) if r]
-        print(f"\n  build folder {cmd} {state}: {len(self.BUILD)} names, {len(self.BUILD)} runs, {len(bad)} unsafe; not covered: {self.NOT_COVERED}", end=" ", file=sys.stderr)
+    # The steps above pass over the build folder (every key with the build's ID, and every temporary). The whole
+    # build, bounded: at each moment of the build (each stop_at hook while its folder exists) a value at a name it has
+    # written or is about to write (build_cases, bounded_cases), through px install and px install --check. The full
+    # matrix, in a world that reaches every write site, is kept with the change's evidence.
+    def whole_build(self, cmd):
+        rc, moments = build_moments(self.worlds[0], cmd)
+        self.assertEqual(rc, 0, f"{cmd}: the control did not end 0"); self.assertTrue(moments, f"{cmd}: no moment of the build was seen")
+        cases = bounded_cases(build_cases(moments)); res, lock = [], threading.Lock()
+        def lane(i):
+            for c in cases[i::LANES]:
+                r = build_case(self.worlds[i], cmd, c)
+                with lock:
+                    res.append(r)
+                    if r["class"] in BUILD_UNSAFE: print(f"\n  UNSAFE: {json.dumps(r)[:600]}", file=sys.stderr)
+        ts = [threading.Thread(target=lane, args=(i,)) for i in range(LANES)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        bad = [r for r in res if r["class"] in BUILD_UNSAFE + ("PUT-FAILED",)]
+        print(f"\n  whole build {cmd} S2{self.KIND}: {len(moments)} moments ({', '.join(m for m, _ in moments)}), {len(res)} runs, {len(bad)} unsafe; "
+              + "; ".join(build_totals(res)) + f"; not covered: the other names and values at each moment (the full sweep's), {BUILD_NOT_COVERED}", end=" ", file=sys.stderr)
         self.assertEqual(bad, [])
+        self.assertTrue(all(any((r["at"], r["rel"], r["value"]) == h and r["class"] == "REFUSED" for r in res) for h in FOUND), "the three cases found through the installer were not all run and refused")
 
-    def test_install_build_folder(self): self.build_folder("install", "S2")
-    def test_check_build_folder(self): self.build_folder("check", "S2")
+    def test_install_build_folder(self): self.whole_build("install")
+    def test_check_build_folder(self): self.whole_build("check")
 
     FIXED = re.compile(r"/(install\.lock|switch\.json|last-switch\.json|log\.jsonl|MANIFEST\.json|last-sync\.json)$")
     TEMP = re.compile(r"(\.tmp-P-R$|\.praxis-new-P-R$|/\.praxis-staging(/[^/]+)?$|/\.praxis-staging/[^/]+/P-R(/[^/]+)?$|/\.staging-ID$)")
@@ -574,13 +776,18 @@ class Sweeps(unittest.TestCase):
             if rc == 0 and w.mask(os.path.relpath(path, w.w)) in own: return f"{what}: the command ended 0 with its own file there a {kind}: {out[-200:]}"
             return None
         bad = [r for r in self.lanes(jobs, work) if r]
-        print(f"\n  special objects {cmd} {state}: {len(jobs) // 3} names, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
+        print(f"\n  special objects {cmd} {state}{self.KIND}: {len(jobs) // 3} names, {len(jobs)} runs, {len(bad)} unsafe", end=" ", file=sys.stderr)
         self.assertEqual(bad, [])
 
     def test_install_special_objects(self): self.special("install", "S2")
     def test_recovery_special_objects(self): self.special("install", "S3")
     def test_rollback_special_objects(self): self.special("rollback", "S2")
     def test_sync_special_objects(self): self.special("sync", "S2")
+
+
+class SweepsWithABundle(Sweeps):
+    """Every sweep above again, in a home whose bundles.yaml lists a bundle."""
+    BUNDLE, KIND = True, " (a home with a bundle)"
 
 
 if __name__ == "__main__":

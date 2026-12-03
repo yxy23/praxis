@@ -1,42 +1,61 @@
 # Manifest
 
-Built from source commit `762f9f6a1dbb539e8b2ca8ca6eadd2e0d1e4280e` (27 November 2026) on 28 November 2026, as a separate copy without git history. Every file in the copy is listed below with its size in bytes, its SHA-256 and what it is. This file itself is the only one not listed.
+Built from source commit `7c098f5ec9dba12f05ce9caf83830d1ec7b5992a` (03 December 2026) on 03 December 2026, as a separate copy without git history. Every file in the copy is listed below with its size in bytes, its SHA-256 and what it is. This file itself is the only one not listed.
 
 ## Checks run in this copy
 
+- Manual, built into this copy (core/tools/manual.py build, then check --export): passed (guide/manual/MANUAL.md d23be08dbea6, manual.html 326406744c02; check: manual check this copy: 0 problems).
 - Contract check, tree: passed (checked; files with problems: 0).
 - Contract check, template home: passed (checked; files with problems: 0).
 - Release check over every folder of this copy but the carried paths (below), with the private home's terms (read where they are; not in this copy): 0 failures; 0 matches of terms marked for the principal to decide; 0 allowed after review; the author line of LICENSE names the copyright holder.
-- Tests `core/engine/tests/run_tests.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_endings_and_gate.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_failure_paths.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_hermes_custody.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_job_cli.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_planning_stop.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `core/engine/tests/test_routes.py`: not run; not run inside the build; run afterwards on a copy of this release that differs from it only in documents (the release report names the log).
-- Tests `extensions/obsidian/tests/test_connector.py`: passed; 30 tests, OK.
-- Tests `tests/test_contract_check.py`: passed; 2 tests, OK.
-- Tests `tests/test_doorways_atomic.py`: passed; 12 tests, OK.
-- Tests `tests/test_hermes_build.py`: passed; 25 tests, OK.
-- Tests `tests/test_install.py`: passed; 69 tests, OK.
-- Tests `tests/test_plainfile.py`: passed; 21 tests, OK.
-- Tests `tests/test_release_check.py`: passed; 5 tests, OK.
-- Tests `tests/test_release_strict.py`: passed; 7 tests, OK.
-- Tests `tests/test_sweeps.py`: passed; 18 tests, OK.
+- Tests `core/engine/tests/run_tests.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_endings_and_gate.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_failure_paths.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_hermes_custody.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_job_cli.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_planning_stop.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/engine/tests/test_routes.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `core/tools/knowledge/tests/test_connector.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_build_rule.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_bundles.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_bundles_safety.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_connect.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_connections.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_contract_check.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_doorways_atomic.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_entry_files.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_hermes_build.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_install.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_knowledge_core.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_manual.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_manual_sweeps.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_orca_extension.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_plainfile.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_plumbing.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_plumbing_sweeps.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_project_rooms.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_release_check.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_release_strict.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_round2.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_series2_children.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_session_tie.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_setup.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_setup_after_a_stop.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_setup_orca_sweeps.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_sweeps.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_sync_notices.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_versions.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_versions_rules.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_workflow_command.py`: not run; run separately, on an export of the same commit (the release report names the log).
+- Tests `tests/test_workflow_room.py`: not run; run separately, on an export of the same commit (the release report names the log).
 - Every file: no link, none larger than 1 MB, all text or a known asset type; no test changed the copy.
-- Paths outside the copy: none, apart from the 214 conventional mentions listed at the end.
-
-## Files of the copy that differ from the source commit
-
-Besides the documents and the template home, these tracked files are replaced in this copy (SHA-256 at the commit, then in the copy):
-
-- `core/contracts/install.md`: `624405e66404b57ee541ab4d06c8148a7aadf27e6839521194bc14f5794e573a` -> `52f57d2934b79e93aecf83c3e1de7bb28bc3f1bdeb45f6f2ac205d9b8936a607`
+- Paths outside the copy: none, apart from the 522 conventional mentions listed at the end.
 
 ## Carried unchanged (24 files)
 
-Added byte for byte from commit `e655f7876e4ade9e9073f4c4d2bb30acdddd6ae0` of the public repository, after the checks above, which ran on the copy without them: `experiments/ingolstadt/`, `papers/icis-2026/`. They are the files of an earlier release, kept as it published them, and are listed below with the rest.
+Added byte for byte from commit `18636af7025a23fd29af7edbac2489a23cd60214` of the public repository, after the checks above, which ran on the copy without them: `experiments/ingolstadt/`, `papers/icis-2026/`. They are the files of an earlier release, kept as it published them, and are listed below with the rest.
 
-## Skills (26)
+## Skills (27)
 
 Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generated doorways.
 
@@ -64,35 +83,52 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 - `vault-graph` (extensions/obsidian/skills/vault-graph): Use to find notes connected to a query through the knowledge store's links (seeded from concepts, hubs and projects, expanded through backlinks and outlinks, ranked by how many seeds reach them), to map one note's neighbourhood, or to audit the link graph for orphans, dead ends and broken links.
 - `vault-semantic` (extensions/obsidian/skills/vault-semantic): Use to find notes in the knowledge store whose content is semantically similar to a query through the connector's own embedding index or the Smart Connections index, including notes that match neither links nor keywords, alone or as the semantic leg beside vault-graph and keyword search.
 - `visuals` (core/skills/visuals): Use before making any graph, diagram, animation, image or deck, to choose the tool for it and to know what is not available yet.
+- `workflow` (core/skills/workflow): Use when the principal calls the adaptive workflow with /workflow (or "workflow:") in a chat, a group or a session, to plan a job (/workflow plan: ...), answer its checkpoint (/workflow approve, /workflow send back <words>, /workflow stop) or ask where it stands (/workflow status). It runs one command and posts what that command prints.
 - `workflow-inspect` (core/skills/workflow-inspect) [held]: Use when the inspection role is assigned /workflow-inspect, is an inspection piece of a workflow job ("inspect this deliverable or plan"), or is asked to "extract evidence-linked lessons from this completed run" as one independent inspector.
 - `workflow-plan` (core/skills/workflow-plan) [held]: Use when the planning seat is asked to break a complex task into a graph of pieces of work, each with its seat or bundle, skills, tools, model, reads, deliverable and inspector, for the principal's checkpoint, or to re-plan after they send a plan back.
 
-## Files by folder (248)
+## Files by folder (325)
 
 ### top level
 
-- `.gitignore` · 29 · `60c9bdd905fcf45ac485c680d32e9773962cf061b6f041dcddd033911558a672` · Files git leaves out of the repository.
-- `CHANGELOG.md` · 3829 · `70030ebc17b72d16257dd8c171a48de0746594960fdd6c7af6ff8d6fc5ae6e3d` · Changelog
+- `.gitignore` · 194 · `ac39e992f9c9a5878f810ca9885043c0046e47b4ba5a30bfb05b60bc7bd5cef3` · Files git leaves out of the repository.
+- `CHANGELOG.md` · 5299 · `d7cba4153ea143cfbc7ce550bbfb6cda21e92d7052e3996ba6da659968e0ac4d` · Change list
 - `LICENSE` · 1069 · `afe20043543c98afe41d9182b163c7e087e978800db6d79300bb8ce613a5f73a` · The license (MIT).
-- `README.md` · 10421 · `f3a8c2d8c864ef4c59e2d193b4e376e816483a6f5fac7f37581679476746561b` · The front page: what Praxis is, the quick start and the status.
-- `WORKFLOWS.md` · 7303 · `7f26109689d44ad0b867fc1e758da2cc178373139ca66a8df08300d2ff8bb790` · Workflows
+- `README.md` · 11613 · `98319ac28f8c5cf01b85c6187a7136e69c2a42201cbe5af02859eb26993f9da2` · The front page: what Praxis is, the quick start and the status.
+- `RELEASING.md` · 6170 · `135026050c21f33d524f9b58ffb726dad55efb4258af5c859e5b2bd26764d031` · Releasing
+- `VERSION` · 6 · `c0eacacd7e27bbf341d21e7e0e2997a363840a210d8e358d4babaebd765b5bfd` · 5.1.0
+- `WORKFLOWS.md` · 7841 · `0a1821207f8f848b87aec2b6d6c823c22f6909e15e6a1a312af048e1891c8904` · Workflows
 
 ### adapters/
 
 - `ENTRY.tmpl.md` · 1741 · `4b73fc5dde4f0cdb2b97eab1e8d613cf18950f183c2451b18aa670d9b03ddc11` · Praxis 5 entry
-- `ENTRY.user.tmpl.md` · 2162 · `709207c2281ffb7237f7b0d5dec20f23320f081ba17637a412376a6a7fc1af2c` · Praxis entry
-- `SATELLITE.tmpl.md` · 180 · `a66f6b422d4725e1087e598359b8a5c50e60d4bd5c749fd5d8b14dbd6ec98b6f` · **This machine is a satellite.** Routines, the tracker and the Hermes agents run on the {{machine}}, not here.
-- `build_entry.py` · 9705 · `29397fca0bcc2875e71e96700802d454510bc0b026feb87095eddfa134c4f7ff` · Generate the Claude and Codex entry points of a Praxis home: links to skills, generated stubs for loaders and
-- `build_launchers.py` · 7692 · `e4a8472c99d939a6844e69bcb7f029de09e51ce404dcc2f389bcce47d73a6277` · Generate one terminal command per role, from <home>/bots/orca.yaml and <home>/bots/hermes.yaml, so a role can be
-- `build_user_level.py` · 12716 · `cf952f92fca3678f42a5a696c36d1790f5692ac4f78f6b32731837328f348487` · Re-point this user's Claude and Codex at a Praxis 5 home: skills, role doorways and the two entry files.
-- `compose.py` · 12218 · `c627c86b654d7be45e806546bd28a9714e091ccbe9cd79add4ce550c1330e428` · The effective skill: a skill's procedure together with the home's private rules for it, as one generated text.
-- `install.py` · 87561 · `f1ef6e8077fb26df325b2927ef3ba0d2981d41362bfaf28048bae65ed6a14b7d` · The pinned installation: what the agents run is one installed copy, built from one commit of the code tree and one
-- `plainfile.py` · 17565 · `7ba5821e31af32003cf3415797c65db5309db1da6bf8b77a13fd45639db30d43` · One file or folder looked at, and one file replaced, strictly: what the installer (install.py), the doorway builders,
-- `praxis_cli.py` · 11356 · `ab560ea7e8e08ab23d112dc697244d4ca2e28150ec1ecf37984ccc900bdc9385` · praxis: the one command for keeping a Praxis home in step with its skills and roles.
+- `ENTRY.user.tmpl.md` · 2179 · `0ceca1da29e04f3c72094a3e0c5f9f3a2e46dc9e32474cf1597cb1394b67912d` · Praxis entry
+- `SATELLITE.tmpl.md` · 188 · `0b7ef7c4239ef27bd769f4c075781baa2e688a1c28c959e4aa54c9a04c3e3939` · **This machine is a satellite.** Routines, the tracker, scheduled jobs and chat bots run on the {{machine}}, n
+- `build_entry.py` · 10399 · `619b3afb8e4e92f06d31336db37b90db33dc1598089a536218a5ba0fb699cbfe` · Generate the Claude and Codex entry points of a Praxis home: links to skills, generated stubs for loaders and
+- `build_launchers.py` · 8836 · `8c76570e9bb267d76c5f37014c93fffa1d175b5c49f017df91b6ee8dd301073f` · Generate one terminal command per role, so a role can be started by name from any terminal: a role named Alex is
+- `build_user_level.py` · 20285 · `ad290052926ef01644e44d89745d152dc0604a4205f5ebd1953acb04c70b06bb` · Re-point this user's Claude and Codex at a Praxis 5 home: skills, role doorways and the two entry files
+- `bundle.py` · 67709 · `5a726192284b1584bea8472697821e854ebf60dd4b64bbc0e71bd4bd477324e2` · Bundles: one body of work added to a home as one piece (core/contracts/bundle.md).
+- `compose.py` · 12033 · `9d7c907495971b365ca8740d40ef671cb75adc5018f32b153e3457111ca2177e` · The effective skill: a skill's procedure together with the home's private rules for it, as one generated text.
+- `connect.py` · 7141 · `8358ea1624d800895b484e258ef7838b9723af478c22129677481bf2f0c3eccb` · px connect NAME [ARGS] --by WHO and px disconnect NAME --by WHO: switch one optional extension (obsidian, hermes or
+- `extension.py` · 6365 · `b7ddc12acdb6c4488b26d8e3e41245d6c0ecd0ad586e7a64b8f18e4cde239b66` · What every extensions/<name>/connect.py shares: one shape, and writing or removing only the extension's own text.
+- `install.py` · 139783 · `fcd48a0968e81f7059dc78cbeaf506faee76f6c836c2308ab3c2da22765d820b` · The pinned installation: what the agents run is one installed copy, built from one commit of the code tree and one
+- `owned.py` · 1703 · `e7550fd5635685e09e0871cf58557eca44fc8d28a3a855ec91e378ed7c7466b7` · Whether a generated file is still the builder's own, decided by its whole bytes, never by a marker inside it.
+- `plainfile.py` · 20317 · `5edc96eae43f1628e64cea06cdf5c80ec8d27b600e032ee1cea34a34db6f3850` · One file or folder looked at, and one file replaced, strictly: what the installer (install.py), the doorway builders,
+- `praxis_cli.py` · 17622 · `96bb0fa302e17917493a694ec7a2581976885dd918d7caadc787629f357c4226` · praxis: the one command for keeping a Praxis home in step with its skills and roles.
 - `principal.py` · 2998 · `ce781dc1755af72b788958518de29be5bf75c652d337804de0879db05a125a66` · How the generated doorways name the principal: the `principal:` entry of <home>/praxis.yaml.
 - `publish.py` · 7469 · `b329269a1987ab8c9628f8112b4dbbe0ad89dd26d095220af2411d2dc27ec435` · Put a generated doorway at its published path in one step, so that the path always holds a complete entry: the one
-- `skill_discovery.py` · 480 · `c07f62dd756a171f22d3dd1bc0f4d03322ba7fbdc29fd8f9ab01c2c4ba280355` · Source release holds shared by the existing doorway generators. Both questions are answered strictly
-- `skill_plan.py` · 8667 · `99be0ec5475586d52b862ffa5e21c28ae3026c824805be77f6732b1c3c74362d` · Which skills, loader stubs, short names and home names a home's doorways carry, and whether that map is sound.
+- `setup.py` · 32507 · `9f2607ae017367cda7eab184d8ecf06c9b54f5c5b75706a0bcde7da1828a719b` · px setup: Praxis on this computer in one command. The core first, assuming none of Obsidian, Hermes or Orca; then
+- `skill_discovery.py` · 607 · `3aeca831adb7e7680f62122a26184c40684b9c734b90161b3f2a6f90a77a40ee` · Source release holds shared by the existing doorway generators. Both questions are answered strictly
+- `skill_plan.py` · 10615 · `83b06384b4e8782fcca8146ba293ad9a389ebaaa0339fd2e6a59a544933905c0` · Which skills, loader stubs, short names and home names a home's doorways carry, and whether that map is sound.
+
+### adapters/legacy/
+
+- `ENTRY.user.5.0.tmpl.md` · 2162 · `709207c2281ffb7237f7b0d5dec20f23320f081ba17637a412376a6a7fc1af2c` · Praxis entry
+- `SATELLITE.5.0.tmpl.md` · 180 · `a66f6b422d4725e1087e598359b8a5c50e60d4bd5c749fd5d8b14dbd6ec98b6f` · **This machine is a satellite.** Routines, the tracker and the Hermes agents run on the {{machine}}, not here.
+
+### changes/
+
+- `README.md` · 736 · `b0a7bf8115f6cda90f18f49e350d68dbd899ce4cf2a6a01127aa5c72e07eee96` · Change notes
 
 ### core/context/loaders/paper/
 
@@ -115,29 +151,31 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### core/contracts/
 
-- `bots.md` · 1152 · `8fcd3d818d579a1cf54ad60ff632c4ffd84c7488cf687ca801e5854b2eb05945` · Contract: Bot contract
-- `context.md` · 1637 · `ac0578bf991107418d8466973704dcda041bb5ac9fc6a33813b7384131e2fb52` · Contract: Context contract
-- `engine.md` · 12762 · `fbba3d16c4e78f4245bb8b43d2735afb69325fac4cbf37452d858bee68a81fec` · Contract: Engine contract
-- `install.md` · 9188 · `52f57d2934b79e93aecf83c3e1de7bb28bc3f1bdeb45f6f2ac205d9b8936a607` · Contract: Installation contract
+- `bots.md` · 2435 · `ca332a3fcf585bf3b267c31536c3b06802338e053c1d52ae0d5e9753271ca4c4` · Contract: Bot contract
+- `bundle.md` · 11459 · `323ddb347b8df2c2d1011e2e02a373c4fd1463ed76c10482dbb0a9e4f0e1bd66` · Contract: Bundle contract
+- `context.md` · 1773 · `7ad4d4108c0d19e313dec5b709975858319feea671e5724b4a3a369fbaf6c9ad` · Contract: Context contract
+- `engine.md` · 14008 · `703f8c5a2c8720ddb62e3f97dba68c414f30b3889ab556f621ca7d55ee2a645c` · Contract: Engine contract
+- `install.md` · 10989 · `d5e48269f0f0511e74bebafc5b73c75a217d020c45bca315ed505e8360c57b0e` · Contract: Installation contract
 - `memory.md` · 2328 · `423cab4b697407b2bcabf55c85c011f8005a25f2acbb0c423127f287e712210d` · Contract: Memory contract
-- `role.md` · 1604 · `59f64ea997f0474be53afaec2f7a66309d25ca54433156d24f4a9e80a6401dcb` · Contract: Role contract
+- `role.md` · 1783 · `a3cb9deac26c408cf6e9c58baf264ff3a3c86f7759a6f4b985db4d64e5eef606` · Contract: Role contract
 - `routine.md` · 2254 · `43774f01a76a49f19ee0c2103302cde6592a5ac0cc6b2a371233ea4dea77c17e` · Contract: Routine contract
-- `skill.md` · 6483 · `dbb58d8a61bd5d4683076bd3593a2c5d75747653c8fd5f0b59d8f2ffc3f3a2de` · Contract: Skill contract
+- `skill.md` · 6618 · `0ff1a9c3ffa0e4e5f8605fe4ec13cf2300af072cc43cc235369a81f34f594f86` · Contract: Skill contract
 - `tool.md` · 2318 · `1da1bd419a0972a513dcc022c42f8961e1cc9cdb203bff8b5f431bcb61588dad` · Contract: Tool contract
 
 ### core/engine/
 
 - `catalogue.py` · 30628 · `7ac078a9918887d4098c749e7573d9a3b6a9c8ce14ec5e703053b5874aaa7f59` · The planner's catalogue, generated from the home at run time, never hand-written and never kept in the tree.
 - `check.py` · 1503 · `45bcf5bcf43a66fc04165b5a54a12b64abac8277cc0d3f3cc9e75a630f1a26db` · Verify a trace with the engine and an explicitly supplied independent reference.
-- `driver.py` · 97515 · `f7c83fb9937bd60cd9b903da89a752a9a843685e47c9f59a77cda1973f06cb5e` · Compile a checked graph into Burr applications and drive it.
+- `driver.py` · 100423 · `21e30bcc0f7d60ee09a3675b906cd4bb93f5eecb27ad89b0f66bd44805a7d369` · Compile a checked graph into Burr applications and drive it.
 - `graph.py` · 52044 · `d5cdcb68b230bc13d33c7600c883a96c0dfebf7cca52b0eb8865dd3007cc14ca` · The plan format (a graph), the named conditions a graph may choose from, and the checker.
 - `home.py` · 16507 · `350516d0cd6fbe62645bcc9e8de9d588807d4d918e2052f3ce61d60f418f3908` · Where the engine finds the home, and what the home says about this machine. The one module that reads the home.
-- `job.py` · 54355 · `3376fb9197b3a2bb0c7045a4fa30a02fed372bbb1a3ce8b9697b8ba2e4fd6b96` · The workflow engine's public lifecycle: `px job VERB ...` hands its arguments here unchanged.
+- `job.py` · 56831 · `6ef9b2c52ddaf02cbf36384503e4e5369c09003ae311f4815e5df0a3616c8d99` · The workflow engine's public lifecycle: `px job VERB ...` hands its arguments here unchanged.
 - `launch.py` · 16404 · `d113269b9164665f82a9824a3d1b8892545e7ad4477a49c27c95a02303db385c` · The seam for running one node. The three real routes (routes.py) plug in here; the driver does not change.
 - `ledger.py` · 17470 · `2a6b46e1c75a8a20bff40f78c257a47aadb2b3f59e8396b75f648dca2dd79065` · Hash-chained, append-only ledger in the on-disk format of the research trace of Praxis 4.
+- `notice.py` · 3592 · `75292e52d136f77e75db69c71dbe51d9638c1d70d3307b68d19462947d55e7b6` · The engine's notices: a checkpoint shown, a run ended, a plan not made. Only when the home's engine.json names a
 - `picture.py` · 25786 · `edd65ee86f6e5004fe18d2871a134df3da448bec02aeb1c0f1412bd03668a9a3` · What the principal sees at the checkpoint: the graph as a D2 picture (rendered with d2 --layout dagre) and one
-- `plan.py` · 38184 · `11a3e0638f8477299f9d2f70c7ac4f881803e488fb60a7df63193fc659829147` · The planner's tools: five verbs, each answering in plain words (or JSON with --json, which carries the same words
-- `routes.py` · 134872 · `64fa2004ed21db51e1c0aab7737cfafa220bc56d6724641a4ab56515ba40deec` · The three real launch routes. launchers() returns {"hermes-opus", "orca-openai", "claude-fable"}, each with
+- `plan.py` · 38197 · `b381d7d7948c02be1003f6af69c2b935312fa246f76441f1fd7ed73b72baaa45` · The planner's tools: five verbs, each answering in plain words (or JSON with --json, which carries the same words
+- `routes.py` · 147340 · `b1a9c3bd764fc2134eac4baff3163cab28665360ddf4a9e86ea275b7032a0371` · The three real launch routes. launchers() returns {"hermes-opus", "orca-openai", "claude-fable"}, each with
 
 ### core/engine/examples/
 
@@ -149,11 +187,11 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 ### core/engine/tests/
 
 - `inject.py` · 5506 · `a1533d9e692cf5c304d17c99e265e1b69644a5ed48d4a1d1d7e34def5d9aca43` · Fault injection for the tests: runs a core's driver.py with one fault. Works on an earlier copy given with --core and on
-- `run_tests.py` · 162739 · `e182f99701c5ba8008763643dedc5b928c7daf74696239fe2fd0c7161ac6d372` · The engine's test suite, with stand-in agents. One command, with the engine's interpreter (one that has Burr):
+- `run_tests.py` · 162752 · `f0028369be7c0c3cb3047048d6ccde53d0794c1aeb14abbfb4d60a1c2522b247` · The engine's test suite, with stand-in agents. One command, with the engine's interpreter (one that has Burr):
 - `test_endings_and_gate.py` · 28432 · `1ac7f179b6a471b16048e69ea63c0c3b24bd587e7118a4591aa59bf777722cf5` · Failure paths of a planning seat's ending, the read-only gate and the OpenAI identity, reproduced with the engine's actual
 - `test_failure_paths.py` · 45732 · `e8ef86773805493391367321e1dafc9a6f3ed655f47cd2719355d4e1eaeca51f` · Eight failure paths of the engine (stops, exceptions, materials, identity), and the read-only gate the apply
 - `test_hermes_custody.py` · 27957 · `2633dce8571f7120f031bf285b4b51a1e8772bf77c2665f88ce14fcf338ad98d` · Custody on the Hermes route. A process started by a Hermes agent's tool does not carry the execution's custody mark: Hermes runs tools in its
-- `test_job_cli.py` · 13143 · `e51f11f9895da96d499186b4b869a5bd10c16f2bd5b7cabaacc354dbbbd56fb8` · `px job` end to end, through the adapter, against a made-up home (testhome.py) and the fake programs (fakes/bin first
+- `test_job_cli.py` · 47749 · `6bf8d674bba5fe80ca96a97651242d78f0ebc045b3ce2057766189f15519057a` · `px job` end to end, through the adapter, against a made-up home (testhome.py) and the fake programs (fakes/bin first
 - `test_planning_stop.py` · 23957 · `63eecf5cfede454e543e76ec708bbe48b89af1d55c84b547db979792e12dd572` · The principal's stop of the planning seat, at every moment: the engine's actual functions
 - `test_routes.py` · 81754 · `b2ab049b3274a81de1f347fa8d7682ece03b290f502f469edce6abcd075f7e12` · The three real launch routes against fake programs (tests/fakes/bin first on PATH, for the test only). Costs nothing.
 - `testhome.py` · 4772 · `7ac297cb003c0814c7f68c1bd0759f2b1ae9440b801e8b435e9c5c0260bebbd2` · A made-up home for the engine's tests. Nothing in it is anyone's: the principal is "Alex Example", the accounts are
@@ -182,7 +220,7 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 - `meeting-sources.md` · 3661 · `726ef2d3d09e38545b2b4e05fc2eea6403e7552c3357afbe8f78d56977eb700c` · Shared reference: Meeting and recording sources
 - `owning-note.md` · 3005 · `6531c6ae70597c6cc6819879106863254fba4512e522aeb5712ffb64f729da18` · Shared reference: The owning note comes first
 - `paper-analysis-frames.md` · 10448 · `ae66e469f7b73a945876dfc9f94882e5b271f4beb55938458a98a142191aa21b` · Shared reference: Paper analysis frames
-- `retrieval-merge.md` · 1446 · `acad4a8291af693adc98625eae394c38c5d0cbe76785c37011b959414e4256a9` · Shared reference: The three-leg retrieval merge
+- `retrieval-merge.md` · 1559 · `729eed3b3e72d588dfde6b79b296edcf9125b01973308ce1c9e1e6565f5d9fc8` · Shared reference: The three-leg retrieval merge
 - `theory-concepts.md` · 1466 · `e238aef3b8e80f644f46db4165683dc994aab8f1dd4c7f18cf4e1520ab9cda67` · Shared reference: Theory and concepts
 
 ### core/skills/animation/
@@ -363,6 +401,10 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 - `SKILL.md` · 3617 · `87e6012582ced656bd57c37dd47142e397d78d48a784296542dfc4f55bc94801` · The `visuals` skill: its frontmatter and procedure.
 
+### core/skills/workflow/
+
+- `SKILL.md` · 2319 · `634c3b07dc680538db9510c23056213c49a967c3a9c52db51d74d1866eece502` · The `workflow` skill: its frontmatter and procedure.
+
 ### core/skills/workflow-inspect/
 
 - `RELEASE-HOLD` · 299 · `f928d9f9b2f1a97bd730a55069656d7c5418ac9b1956123b07a9226c84312f78` · Marker that keeps the `workflow-inspect` skill out of generated doorways until it is released.
@@ -370,7 +412,7 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### core/skills/workflow-plan/
 
-- `RELEASE-HOLD` · 297 · `4ed73fb39c2545c731ea9b5240f11996ca7d388ac1dd6c67bb70fdd18d9244b4` · Marker that keeps the `workflow-plan` skill out of generated doorways until it is released.
+- `RELEASE-HOLD` · 881 · `7d78b0d5a64924a7343de94db15098ae544404ba0da54d39e0519d7f92a32dbc` · Marker that keeps the `workflow-plan` skill out of generated doorways until it is released.
 - `SKILL.md` · 7320 · `63eac30714a66039a30bc24b7af82ad73c5dc31903b81c662fb9acba1705d446` · The `workflow-plan` skill: its frontmatter and procedure.
 
 ### core/skills/workflow-plan/references/
@@ -380,16 +422,16 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### core/template-home/
 
-- `README.md` · 1584 · `f59424966761965ee7d3bad0abbb0f739cfd698eb46f66b7e5acc81dfc293514` · Template home, `README.md`: A Praxis home
+- `.gitignore` · 50 · `979414539848e7f005b992d277d7cc71dae719f420eeb602d8206396111100cc` · Template home, `.gitignore`: state/
+- `README.md` · 1668 · `988419f4d498f61c312e0b489e18db9533d5457deb4e6f6a86b98a6ddd501319` · Template home, `README.md`: A Praxis home
 - `engine.json` · 904 · `51272eb27cad39eb3ea704e06607ab651e69fde654ac83d191c878ec096fc2a2` · Template home, `engine.json`: {
 - `models.yaml` · 380 · `b85d1502a89fdacb9af7c1d626e28f2b830c84e8b406481cee9185e6a27554ef` · Template home, `models.yaml`: What each routing class means on this machine. Roles, skills and bot maps name a class, never a model;
-- `praxis.yaml` · 1880 · `d7ac79660cb37d64cf7a6b9d0c5cafeebf169d566e7281f3bf59dc4f3fe764bb` · Template home, `praxis.yaml`: Where handles point on this machine. Skills, roles and loaders use handles only.
-- `tools.yaml` · 1815 · `59baaeab424b254a8230aa5d73ff72293394ae743aa96a85d479b8cbeb12ff42` · Template home, `tools.yaml`: Which command performs each shared tool interface on this machine (core/contracts/tool.md).
+- `praxis.yaml` · 1845 · `673031faab436d982721b18ca09d78cc7f95b1c001d72681b0eeb6dc028ffa0b` · Template home, `praxis.yaml`: Where handles point on this machine. Skills, roles and loaders use handles only.
+- `tools.yaml` · 1831 · `a685bbcfbb1310c2e7d52b173f86b2dc3d3f099f0dd948e83a03a588ad27fbe2` · Template home, `tools.yaml`: Which command performs each shared tool interface on this machine (core/contracts/tool.md).
 
 ### core/template-home/bots/
 
-- `hermes.yaml` · 231 · `e08da75349a066eaa6bce242a12b973a7720cbf5975c08ac1a35df0e40e464b8` · Template home, `bots/hermes.yaml`: Doorways to roles in Hermes, one Hermes profile per bot. None yet; add entries in the same form as bots/orca.yaml
-- `orca.yaml` · 329 · `496fb8d9bd26be732927862be1749357a8d3c173c0c444f9b28c8b48ef579079` · Template home, `bots/orca.yaml`: Doorways to roles in this product. A route is a routing class from models.yaml, never a model name.
+- `terminal.yaml` · 379 · `eb73f919bf539bbff8dd6ffe6c9ce3454fe27788eede130a1db5ef4a6b1a6c49` · Template home, `bots/terminal.yaml`: Terminal commands, core: `px sync` turns each entry into a command named after it, in any terminal: `alex` starts
 
 ### core/template-home/context/
 
@@ -462,7 +504,6 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 ### core/template-home/state/
 
 - `README.md` · 237 · `23f68f9c078a4fe747c1e3b4c9af47e803d65d14b121070170a33bf478bc0116` · Template home, `state/README.md`: State
-- `primary` · 109 · `3344a5d8fa0a8cdd06c800311c297f3e055867e5138a03c8aa4109ebbc096dc9` · Template home, `state/primary`: This machine is the primary one: routines and the Hermes agents run here. A second machine has no such file.
 
 ### core/template-home/state/closed/
 
@@ -474,9 +515,13 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### core/tools/
 
-- `check.py` · 5751 · `85549bd9c316f68e6bcfbdc4c362696b5ab4304e7ef244341f5407fcccf86775` · Check Praxis 5 files against the contracts. check.py PATH [PATH ...] (a skill folder, a role folder, or a tree)
-- `check_release.py` · 13254 · `64919cc5c140ba9d1b586fad6f7e75c474f0e3e8dff93aeee0139eaf1bd35160` · Release check: scan the folders a public release is built from for personal information.
+- `check.py` · 7417 · `3ca8b859f90b6d75109f9f789ff05e9bed35d9aea0d9812ebd56a8ce107984a5` · Check Praxis 5 files against the contracts. check.py PATH [PATH ...] (a skill folder, a role folder, or a tree)
+- `check_bundle.py` · 24977 · `6ff7eb20ffd7e29ab3c584a0e1f78b96d404b1f0d8d1b285322a85c8069c76bd` · Check one bundle folder against the bundle contract (core/contracts/bundle.md).
+- `check_release.py` · 17801 · `140f629745d51f7d512181d2a7e612b5f8fbe087925db1308cc490bb4e4f8058` · Release check: scan the folders a public release is built from for personal information.
+- `connections.py` · 5588 · `2f98427eec6f840e440a288d4ae87c35ef2587ae77349ee42ee307e1a3a57159` · Which of the three optional connections a home has switched on: one rule, in one place, for px setup, px status,
+- `manual.py` · 38927 · `a2e15ab0fb34f01dc756299ad58b7b495bb74b7fe813d0a35c90b147a633b4a5` · The manual: written chapters and reference sections the tool writes itself from the tree it is run on.
 - `praxis_home.py` · 10387 · `4a470611ed5ae93ec8bda5e3245d67f274bdc9b71bd47df38ffb1221d2740172` · Resolve Praxis 5 handles from ~/Praxis/praxis.yaml.
+- `versions.py` · 20067 · `dd790f58b0855bb4cf20438ff7ecf5561ca07423f399a4fd0e9da258cc37feb9` · The version of this code, in one place, and the words every command uses to name it.
 
 ### core/tools/animation/
 
@@ -532,11 +577,21 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### core/tools/job/
 
-- `TOOL.md` · 2681 · `bf696a1c43e0deb6d5ca120f5577c989d367f6243243e1ad08c9185b2ed57d26` · Shared tool interfaces (none listed): Workflow job interfaces.
+- `TOOL.md` · 3674 · `6e8c8766e8145496fbd0c9df49306fd1146e52db99a934b676f85c23959b8a78` · Shared tool interfaces (none listed): Workflow job interfaces.
 
 ### core/tools/knowledge/
 
-- `TOOL.md` · 3367 · `505639665660ae9270fbb79473740e65ebce0904f25a373110a900f9a955926a` · Shared tool interfaces (knowledge.search, knowledge.semantic, knowledge.related, knowledge.find, knowledge.links, knowledge.audit, knowledge.status, knowledge.suggest-links, knowledge.check-note): Knowledge tools.
+- `README.md` · 8622 · `90d8844185dc3747456a4c83a5f1cfb89da8dfc4dcb73cfbd296b2821955c585` · Knowledge connector
+- `TOOL.md` · 4325 · `d51d8dac477317ca164b68e59266dc4fb1d883e5afd2e6c827e30c883d6b3653` · Shared tool interfaces (knowledge.search, knowledge.semantic, knowledge.related, knowledge.find, knowledge.links, knowledge.audit, knowledge.status, knowledge.suggest-links, knowledge.check-note, knowledge.app): Knowledge tools.
+- `connector.py` · 75565 · `173502498745b722a14b488594a5c6359074b869077c641e6b8a93c558eb11eb` · Knowledge connector: a folder of Markdown notes (any folder; an Obsidian vault is one) as a knowledge graph for every
+
+### core/tools/knowledge/tests/
+
+- `test_connector.py` · 61098 · `f2eae35919e463d58810e298bdbda17b749c45ab124af6a7b741f12ea484b8cb` · Tests for the knowledge connector on a small made-up notes folder, with the Obsidian extension's app leg mapped.
+
+### core/tools/knowledge/tests/fixtures/
+
+- `connector-d6b93ad.py` · 71196 · `19214fb43bd7565129f6b1e50bdd046d51025b1ec710bb64ebae754b0ff3475c` · Knowledge connector: a folder of Markdown notes (any folder; an Obsidian vault is one) as a knowledge graph for every
 
 ### core/tools/library/
 
@@ -612,16 +667,19 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### extensions/hermes/
 
-- `build.py` · 16861 · `0a754897a81e2cfb3d895fe439c3e2d6b4c2ccb639c70be1257c7e33b049f369` · Connect a Praxis home to Hermes: one Hermes profile per bot in <home>/bots/hermes.yaml.
+- `build.py` · 18041 · `3484cbaed3d029989c65f01218e51827b01ac5b9e126e1aae5aada3f7c414f9a` · Connect a Praxis home to Hermes: one Hermes profile per bot in <home>/bots/hermes.yaml.
+- `connect.py` · 5838 · `16e88030006d92a8528c5131c7bab52a0a5a43ad11ccdacee777a8743636651f` · px connect hermes / px disconnect hermes (adapters/extension.py gives the shape: plan | apply | off | status).
 
 ### extensions/obsidian/
 
-- `README.md` · 7908 · `8d020738b1425362a69e2628a585a7665a54394bafd5065e4e0ba538f25482b6` · Obsidian connector
-- `connector.py` · 75941 · `0ef4d58c4b9ccb56b718eff3e283e6ffc22991cf7c34f573727f50aa3ee9b8e3` · Obsidian connector: the vault as a knowledge graph for every agent. Standard library only.
+- `README.md` · 1083 · `1ff077f2efbfe9a98e6cbd81779e42f43503daddeaa1a183cb1cede365b0ffca` · Obsidian extension
+- `app.py` · 9679 · `ff068933fd094770fde66130a006b24a4964a426e1a918689ae3bc5c6c3677d9` · The Obsidian extension's one leg in the knowledge connector (core/tools/knowledge/connector.py): search by meaning
+- `connect.py` · 5557 · `5164e530b51a410cbad801a28edddfe7b63172a3332d2210a2b89e99e978be3f` · px connect obsidian / px disconnect obsidian: the Obsidian extension's one switch, `knowledge.app` in tools.yaml
+- `connector.py` · 748 · `45b950757d479822b5c1d3c515e4b83005d325ff0af15225d02dc4a65fe1b47d` · The knowledge connector's earlier place, kept so that every tools.yaml mapping written for it still answers: it runs
 
 ### extensions/obsidian/skills/vault-graph/
 
-- `SKILL.md` · 5685 · `0a9b6bfabeeba681029dc51f65e0346ec8e87f315ed657267e35284a77d40d8b` · The `vault-graph` skill: its frontmatter and procedure.
+- `SKILL.md` · 5791 · `6c227d4cfe8aeaae0f48583e8ce6c1de9c3476c0a1ad5ee2f599ba4f296d911b` · The `vault-graph` skill: its frontmatter and procedure.
 
 ### extensions/obsidian/skills/vault-graph/references/
 
@@ -630,28 +688,50 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### extensions/obsidian/skills/vault-semantic/
 
-- `SKILL.md` · 5082 · `059a923e96d467a8f8967fdb321f6b5303730f88b1f2804df281b055d9f642f2` · The `vault-semantic` skill: its frontmatter and procedure.
+- `SKILL.md` · 5233 · `1cc8e1cea580e22f7ec248ffcd1dc7b06f7bd798d0a1459ce396d195fa4743cc` · The `vault-semantic` skill: its frontmatter and procedure.
 
 ### extensions/obsidian/skills/vault-semantic/references/
 
-- `failure-modes.md` · 908 · `f23741b854fc7e199b5814d4427acbe93ba79ba40e4ab1601fa39d46b6d2145e` · Reference of the `vault-semantic` skill: vault-semantic failure modes
+- `failure-modes.md` · 1546 · `82e7aa1f6542ce7233bc153ef394e0ef4aeeb943ec367d11b1e8356e08d754b4` · Reference of the `vault-semantic` skill: vault-semantic failure modes
 - `wire-in.md` · 1331 · `a9fe2b9f1150ac9af0e9ff54b4d21867bb3a4d2c58c92fde55aece264b766d0f` · Reference of the `vault-semantic` skill: The three-leg retrieval merge (semantic leg)
 
-### extensions/obsidian/tests/
+### extensions/orca/
 
-- `test_connector.py` · 34831 · `882992d9e1338f2a52492a9c54cc2b25d17ce302312173bbbfe36cc56a16901b` · Tests for the Obsidian connector on a small made-up vault. python3 -m unittest discover extensions/obsidian/tests
+- `README.md` · 6599 · `738ab551467e7185856750d7b33ec6bf2a806bdc49b4588af4e1e21e1897fc39` · Orca extension
+- `build.py` · 26118 · `09de467ea211ceceaafce0f176eee352ed8cd8637c04fbb14a57a748d7dc737d` · Keep a home's Orca bots' pages in step with their roles, and list the clicks only the owner can make. The smallest
+- `connect.py` · 11961 · `955889997e874fefe294862912f0b727e7f9ea3d359ef2e6745c96b4fafd7d77` · px connect orca / px disconnect orca (adapters/extension.py gives the shape: plan | apply | off | status).
+- `room.py` · 34688 · `bcca90676d331a72928d02eaf1f38b4e38831869274cfa91abb93121804e08a0` · The workflow command (the skill `workflow`, `px job take`) and the room doorway (`px room take`, the same program):
 
 ### guide/
 
 - `concepts.md` · 4320 · `fd8e8a2e08a1235981deae4dc59d102e1fe92b395c84de970e38b1ba6514d864` · Documentation: Concepts.
-- `connections.md` · 4377 · `ada1b45d6aeed2c3139109d7bd1cbebd115574c98a1d17bfebf779bfee20a542` · Documentation: Connections.
-- `from-4-to-5.md` · 4121 · `8d01a3153d29b9017f1cedc2beaa816701833aaa3323d739c92d52abd7f91ad3` · Documentation: From Praxis 4 to 5.
-- `getting-started.md` · 12458 · `f6a019382d8b4ea4fff84de760e613ff8f1d0eb9c908f7514059e5cb837effc6` · Documentation: Getting started.
-- `roles-and-bots.md` · 2957 · `7e35bc2c12f9ec169e5a4253b7a2ceac39fa945df966eff2bd78b4ab999b0415` · Documentation: Roles and bots.
-- `safety.md` · 4426 · `5fabea12ea6e9aa0964b4c97e15273d8947f231ce529919f05a03aed74ac9d03` · Documentation: Safety.
-- `skills.md` · 5433 · `d009e8316d34250a9c0bb7fe3d1355483f0d5272f00b2a314dca5086b186da33` · Documentation: Skills.
-- `structure.md` · 5669 · `6d914622e2bd8d48409953f2f8fedcae385e45b76eb9e738f2b23830f2ed9f0c` · Documentation: Structure.
-- `workflows.md` · 11643 · `dcc61b90b843aa97807b7bad912466b6605ebac1ec5d882baeb6d6939082df13` · Documentation: Workflows.
+- `connections.md` · 5453 · `5659dbc831b17075b93d3234f0d4e659862803741804789b4981ac83c5ca3582` · Documentation: Connections.
+- `from-4-to-5.md` · 4633 · `1ffd7066a92bc2fce2251c16673d332a106bf2f3f3a26e4bfa2b47e1c7be8a8d` · Documentation: From Praxis 4 to 5.
+- `getting-started.md` · 13966 · `70e0dab5c69768475a96450d7335096f484753af7bb93a6e31ac149ee6401ff4` · Documentation: Getting started.
+- `roles-and-bots.md` · 3156 · `74022296253ca602486a4c2e53fc34749ba6dd46c6624b962f830cf6a23023e9` · Documentation: Roles and bots.
+- `safety.md` · 4430 · `aa3a577fae8844573ff54153c128c7e68259d1096e91794d159ffef7b25cbc04` · Documentation: Safety.
+- `skills.md` · 5554 · `041e2fe840b58775e1a5d6ab42236032f0cbe6c65feb6563e96848994e2ab456` · Documentation: Skills.
+- `structure.md` · 6436 · `1f8b573efdb64ffed22aa6626f63b7a3e05220a6dcf720b8a9d9e250878eb31c` · Documentation: Structure.
+- `workflows.md` · 12545 · `be40ab04a55c7b4b7f776bf843069e2a42a27157b06d6d5ef08eed6dc9a20252` · Documentation: Workflows.
+
+### guide/manual/
+
+- `MANUAL.md` · 124578 · `d23be08dbea68b2d13bca417190619e234e4e86b26ab701aeb3cc3df3e11cee2` · Documentation: Praxis 5 manual.
+- `manual.html` · 142949 · `326406744c0262f63ddf1d44e4250d7805132671d7e3dc4c3bb8b4076b0bf0b2` · Documentation: <!doctype html>.
+- `outline.txt` · 543 · `1a8a71490e2c78deefd2ce244634af4a09036e53e224edbc4dc34f62a6b42d58` · Documentation: The manual's chapters, in order: one line each, `NN-name: Title` (core/tools/manual.py)..
+
+### guide/manual/chapters/
+
+- `01-what-praxis-is.md` · 4115 · `a6b1162f5fb79ea137b43301435ff02537584c02e086d9d44b9e05725102aacb` · Documentation: What Praxis is.
+- `02-installing-and-updating.md` · 8176 · `99c273a12d77e862b82a57634b15dee6f8ad3fddd41cc80ad27eaefe9d35a072` · Documentation: Installing and updating.
+- `03-the-home.md` · 5951 · `5b727b74606c56612a7edf3d63d294089c76db7aee2460d426a07c512dd8eb11` · Documentation: The home.
+- `04-using-a-skill.md` · 6006 · `74a628ce5a88007f51642668770467000db6fce442309c91610e6098eb02652d` · Documentation: Using a skill.
+- `05-roles-and-handing-work-on.md` · 4888 · `fe90068bcd6b7334231035f031f2ca95f20e6eee82cf7abf00e283ccac16fa55` · Documentation: Roles and handing work on.
+- `06-the-workflow.md` · 9913 · `763e3cffbff5190dab9abd0e691ff6a9850b0a1a0de3c4d13025095f39e86e4d` · Documentation: The workflow.
+- `07-routines.md` · 4037 · `51fc02e8b74c016e5f94ca0a9ec35ebbad6578ba6732d41349863d78ee616ceb` · Documentation: Routines.
+- `08-bundles.md` · 5185 · `1334ba0e174d732c5c534355fc9b8752ccfb0d586ec4192e2405e6631ee09e6f` · Documentation: Bundles.
+- `09-notes.md` · 5017 · `c946e28aadd2eea9d1d3132cd3a04a5fcebf19e857924f27e87760b10992904c` · Documentation: Notes.
+- `10-when-something-goes-wrong.md` · 6112 · `a252bc2ead2284aae5c8dc33ced47f38d8af82b4b901fb175aac1917cb4b0485` · Documentation: When something goes wrong.
 
 ### papers/icis-2026/
 
@@ -661,25 +741,87 @@ Held skills are source only: a `RELEASE-HOLD` file keeps them out of the generat
 
 ### tests/
 
-- `BARE-TEST.md` · 785 · `2b2004e75d2b27ee64f08d1993b0de22fa6112d1d568c300de340e5020726db9` · The bare test
+- `BARE-TEST.md` · 1105 · `748362dd7823e212c33d0a82013806d053427b49d45e5d3959a6e2e14967014c` · The bare test
+- `fake_orca.py` · 5582 · `51244a92b94552d872fed280611a42b1b6d96b974b51079f787e87d8a468b23c` · A stand-in for the `orca` program, answering only the read-only commands the Orca extension uses, in the shapes
+- `madeup.py` · 8589 · `a596c2491ac01fe73554f00e85f9bffc1a7cb91e12da91311cb66555703baf66` · A made-up world for the plumbing, connect and setup tests: a made-up HOME in a temporary folder, a PATH that holds
+- `manual_place.py` · 485 · `eecdfea3052d48b9fe638c55240b652f28b2e0cee4a8ce17ae8690c3cc174467` · Run px sync's manual step alone: place_manual of adapters/install.py for a home and an installation root. Prints its
+- `test_build_rule.py` · 22445 · `50f6660267c436f88b1783ab35c90d99bff97537ff1082702cd6fb2b24e604ed` · The rule of the build phase, swept by moment, name and value through px install and px install --check.
+- `test_bundles.py` · 37270 · `ca6b7d6c7ba87edf4a6956ef2e0da0adad4781839fd403a222eb81becd04924f` · Bundles (core/contracts/bundle.md): the checker (core/tools/check_bundle.py) and px bundle add, update, remove and
+- `test_bundles_safety.py` · 85013 · `26ec14564cc4548042567ccc436a8fd405a6da010f0e50520c96d685aac050d0` · px bundle against what a person, a bundle or a source can put in its way: a stopped run and a hand edit of the
+- `test_connect.py` · 7463 · `c05993284d03e543a88821df10bdb420c120b6731c7062533e6e618abc27c317` · px connect and px disconnect (adapters/connect.py, extensions/<name>/connect.py) in a made-up HOME with an installed
+- `test_connections.py` · 5336 · `8b3b8e3ae4b8caa8674f56d26058dbb0795869d3d68783ca59fa95fb89e2c8d1` · Which optional connections a home has on (core/tools/connections.py): one rule, read strictly. A made-up home in a
 - `test_contract_check.py` · 1880 · `c8315d982da04ea61d1679d15e2d71f373074c2368b3c36931beea5589e02cfc` · The contract check's app list (core/tools/check.py): a short generic list, and the home's own from praxis.yaml.
-- `test_doorways_atomic.py` · 27672 · `5890f906bda1d24051f5113621a9e49d43b8363dec77afa57c98595995393567` · Tests for the doorway builders (adapters/build_entry.py and adapters/build_user_level.py), on a made-up tree, home
-- `test_hermes_build.py` · 23072 · `b072a6f518152e58a54337eff70a237c67fe4bc4469e22c97bbc7e8dfefb7b02` · The Hermes builder (extensions/hermes/build.py) against a stand-in `hermes`, in a made-up home in a temporary folder:
-- `test_install.py` · 104328 · `d43b33888165c13f077d0f7fe668c7b6b92a0860444e22ce5227fb33e9e28022` · The pinned installation (adapters/install.py) and the effective skill (adapters/compose.py), on a made-up tree and
-- `test_plainfile.py` · 13438 · `ee26b0fd30ffdfc97f968d0c6f26289dea536609ff19ee5a7ac9737c8a9b646f` · The strict look and the checked replacement (adapters/plainfile.py), in a temporary folder: a failed look is
+- `test_doorways_atomic.py` · 28163 · `d1c1de6f7393f7f082bb537024adfc21979c73d6219342371e3ec61e3a684134` · Tests for the doorway builders (adapters/build_entry.py and adapters/build_user_level.py), on a made-up tree, home
+- `test_entry_files.py` · 6561 · `1bf5902eda703e327238942104d911e875e2b643fc79f6b7d5322d7c965ebda3` · The user-level entry files (~/.claude/CLAUDE.md, ~/.codex/AGENTS.md) under `entry: import | replace | skip` in
+- `test_hermes_build.py` · 22956 · `50bf87a74e3f0668bb317fb538025efd7905a848c62a1de642290c06a7c01a12` · The Hermes builder (extensions/hermes/build.py) against a stand-in `hermes`, in a made-up home in a temporary folder:
+- `test_install.py` · 132644 · `533b919ecafe0d345da48cedfe098b2a06bd21beadf10e32254b1412e4da443d` · The pinned installation (adapters/install.py) and the effective skill (adapters/compose.py), on a made-up tree and
+- `test_knowledge_core.py` · 6164 · `71e2e914d35ac72d995ea3a2e515e0d43c027a20c67b93e0ff19c4829c91d815` · The notes folder is core: the plain-folder knowledge connector lives in core/tools/knowledge/, its setup sets the
+- `test_manual.py` · 29011 · `f4cc1f3bfbdc51d60f7483b19a98d4f6fb1967b3e3070ee784f33fb7e85c6699` · The manual (core/tools/manual.py): built from written chapters and from the tree; refused when it cannot be built
+- `test_manual_sweeps.py` · 5229 · `8d06c2377d5dee4d6c6d6b69c7e9949e5c476c9c5bda4285dad1f3acb8bf59f1` · px sync's manual step (install.place_manual), a writer into a live folder (the home's handle out.manual): the
+- `test_orca_extension.py` · 26874 · `fd1911ebb73aaf5eeb3db01afd6ac16b17c61c90b240d91dd840415b07ecd22d` · The Orca extension (extensions/orca/) against a stand-in `orca` (tests/fake_orca.py), in a made-up HOME with an
+- `test_plainfile.py` · 15029 · `c33773246194c11f96887d0ddb088b70803e292505ff84b9b19f1108ec40fd7d` · The strict look and the checked replacement (adapters/plainfile.py), in a temporary folder: a failed look is
+- `test_plumbing.py` · 6156 · `cd6d7758196a39a30c61d2d346a9ce20bc5c000e8ffcbbf8b276297206349b8d` · The core plumbing under px sync and px status, in a made-up HOME with stand-in programs (tests/madeup.py): the
+- `test_plumbing_sweeps.py` · 8967 · `366a171f13ec2d961d0b2054a08831234769201ad42b8d7e38f2dfa89d5c4a94` · The read-fault sweep, the stop-after-write sweep and the invariant (tests/writer_sweep.py) for each new writer of live
+- `test_project_rooms.py` · 10810 · `5c43724a3cc5b0cdc40dea5a4a0b30e4fa124d512ecc306e94e9df10036a9546` · Project rooms: one doorway bot in several rooms, each room seeing and answering only its own jobs; and the three
 - `test_release_check.py` · 5212 · `4b83155b55b2437a5beca07a7d09dca6e200893148745e765ea3b7b47e7d41be` · Tests for the release check (core/tools/check_release.py) and for how doorways name the principal
-- `test_release_strict.py` · 4612 · `aebb7a1aa7c99f3b538177a4ecaa8246fbd1a55a7260b0a4b62c2b929a525962` · The strict release check (core/tools/check_release.py --strict), the publication gate run on an export.
-- `test_sweeps.py` · 39628 · `5967ab0655b4a0650aceb3035fa3c23b339cec806a3c02d73cf542be51efd883` · A bounded read-fault sweep, stop sweep, foreign-state sweep, build-folder sweep and special-object sweep of px
+- `test_release_strict.py` · 5053 · `5119e3e50d16a53a01bf75ecbde2aa1037a9e423111ea28392e6718c17ad659f` · The strict release check (core/tools/check_release.py --strict), the publication gate run on an export.
+- `test_round2.py` · 11201 · `151e96bc2d456d284ca6a0248209318580ba9cfd6abebb0f12d5461a268598f1` · The three defects of the first review of the plumbing, each as a class, through the real commands in a made-up HOME
+- `test_series2_children.py` · 3213 · `c17136ba268793bcc8eaf452d245589ca8e4567e54ab90a8c2f0c4eb48f6a477` · Every child program's status is obeyed in the Orca extension and px setup, as in the plumbing (test_round2): a
+- `test_session_tie.py` · 13601 · `bb1b27d47d21f080ae02cf08e7c08fd14fa4b0609b34d3967c27c3b7eb7a4982` · The calling turn, session and chat: the reviewer's five probes of e2e94f5 (now refusals), with their controls, and the
+- `test_setup.py` · 20837 · `ba4e2eee81a6fa929074b45389a9a4872692cebb450db3721e6ef4c64a4b4460` · px setup (adapters/setup.py): Track 1's twelve acceptance cases and the bare walk (tests/BARE-TEST.md, step 0), each
+- `test_setup_after_a_stop.py` · 5045 · `486df57c087987ac0d82e95559c4ce088de57643d55e245e9c9f4f555e1ceec5` · px setup stopped where the notes connector writes, then run again: three cases the setup sweep found, one for each
+- `test_setup_orca_sweeps.py` · 7403 · `1863eac9ea354e0fb82e73e752e5905ad4a9a3cad775288c4a3601c0b64edb61` · The read-fault sweep, the stop-after-write sweep and the invariant (tests/writer_sweep.py) for the writers of the
+- `test_sweeps.py` · 54291 · `a641af1daf77c64e04359ba1a1f7acb6b6df67bf44879ea3d63d4744b59a48ad` · A bounded read-fault sweep, stop sweep, foreign-state sweep, build-folder sweep and special-object sweep of px
+- `test_sync_notices.py` · 1242 · `25e0236a25a4d691a2153a85f42e0ea401aa6f14659316fd425e125802146ca7` · px sync passes through every notice a builder gives about a file it kept and left for the owner, so that an exit 0
+- `test_versions.py` · 16559 · `d9d42a2d360add93882af873674e7c36d198205cfdba2573746cd0c270557402` · Version numbers (RELEASING.md, core/tools/versions.py): the words every command uses, px --version and px status,
+- `test_versions_rules.py` · 9250 · `4253fc548cd2bd5fb12e0dddda6631337792b6a7bfa4f45fb549423b4d1685ab` · The release check's version rules, round 2 (RELEASING.md, core/tools/versions.py): every check the everyday mode makes
+- `test_workflow_command.py` · 14572 · `d478f4ae660caa690d7945056f07cff7ffe7db37560a966a3640be61812b9e29` · The workflow as a command any bot can take, in any chat (`px job take`, the skill `workflow`): a group that no map
+- `test_workflow_room.py` · 25167 · `2ea8846953b1ddfcb18aab260627c5beec5e7f1ca4c671412674f549395a2e64` · The room doorway (extensions/orca/room.py) and the engine's notices, against a stand-in `orca` (tests/fake_orca.py),
+- `writer_sweep.py` · 10582 · `262e578f8987e180ab46ddc37fb313f5eda0ec97a0eb82146d3438416110b429` · A read-fault sweep, a stop-after-write sweep and one invariant, for a command that writes live files, run with the
+
+### tests/fixtures/
+
+- `orca-bot-list-not-set-up.json` · 903 · `817f129e74843d9c2769d25795b53019f3150fc9179eebc747c086640ea0bad0` · {"observed": "orca bot list --json, Orca 1.4.284, read only on 2 December 2026; names, ids, text and computer
+
+### tests/fixtures/bundles/reading-group/
+
+- `LICENSE` · 1075 · `f87c017fda6e1c303cc162a41314c9279368f7f7e2199a02144bbed8f01113a3` · The license (MIT).
+- `README.md` · 575 · `e68a38f0f7cb63343012faf2ec7d2882b3b8d7f678e8a961cd3413261fcb17af` · reading-group
+- `bundle.md` · 1013 · `50492ff3a1e8eea60ead4f55c65aea40cefb6a18b5d044428c7378d30aab0256` · You are helping one host run a reading group. Each meeting discusses one text the host chooses.
+
+### tests/fixtures/bundles/reading-group/references/
+
+- `reading-group-rules.md` · 560 · `d2eb4f26c3c918d46a07ae7607aafd0b09fb8aa70f24e67cd9131f5754037507` · Reading group rules
+
+### tests/fixtures/bundles/reading-group/seats/
+
+- `discussion-host.md` · 722 · `d5c4834ef4d49583f13cc6656f0a9c091a30f8b1b38dd2042d425c5cfa6c4da3` · Responsibility
+
+### tests/fixtures/bundles/reading-group/skills/reading-group-brief/
+
+- `SKILL.md` · 2304 · `6e0e5b25267b404217790a11d4ae94108ce94a80258039830ceac2cf32a6cd97` · The `reading-group-brief` skill: its frontmatter and procedure.
+
+### tests/fixtures/bundles/reading-group/skills/reading-group-log/
+
+- `SKILL.md` · 1775 · `c170aa56be7ce8b4cb7516433dbb8558da27a224e39629e9fe1ddbc242f424dc` · The `reading-group-log` skill: its frontmatter and procedure.
+
+### tests/fixtures/entry-5.0/
+
+- `ENTRY.user.tmpl.md` · 2162 · `709207c2281ffb7237f7b0d5dec20f23320f081ba17637a412376a6a7fc1af2c` · Praxis entry
+- `SATELLITE.tmpl.md` · 180 · `a66f6b422d4725e1087e598359b8a5c50e60d4bd5c749fd5d8b14dbd6ec98b6f` · **This machine is a satellite.** Routines, the tracker and the Hermes agents run on the {{machine}}, not here.
 
 ## Paths outside the copy that the copy mentions
 
 Each is the same on every machine: a system program, Praxis's documented default home or per-user folder, or an agent program's standard folder.
 
-- Praxis's default home (93): `README.md`:29 `~/Praxis`; `README.md`:79 `~/Praxis`; `README.md`:85 `~/Praxis/praxis.yaml`; `README.md`:85 `~/Praxis/context/`; `README.md`:91 `~/Praxis`; `README.md`:91 `~/Praxis`; `README.md`:91 `~/Praxis`; `adapters/ENTRY.user.tmpl.md`:5 `~/Praxis`; `adapters/ENTRY.user.tmpl.md`:5 `~/Praxis/context/ENTRY.md`; `adapters/ENTRY.user.tmpl.md`:5 `~/Praxis/context/rules.md`; `adapters/ENTRY.user.tmpl.md`:6 `~/Praxis`; `adapters/ENTRY.user.tmpl.md`:9 `~/Praxis/praxis.yaml`; `adapters/ENTRY.user.tmpl.md`:11 `~/Praxis/tools.yaml`; `adapters/ENTRY.user.tmpl.md`:16 `~/Praxis/roles/`; `adapters/ENTRY.user.tmpl.md`:16 `~/Praxis/roles/registry.yaml`; `adapters/ENTRY.user.tmpl.md`:22 `~/Praxis/skills/`; `adapters/ENTRY.user.tmpl.md`:25 `~/Praxis/memory/skills/`; `adapters/build_entry.py`:20 `~/Praxis`; `adapters/build_launchers.py`:42 `~/Praxis`; `adapters/build_launchers.py`:88 `$HOME/Praxis`; `adapters/build_user_level.py`:21 `~/Praxis`; `adapters/install.py`:1315 `~/Praxis`; `adapters/praxis_cli.py`:23 `~/Praxis`; `core/engine/home.py`:3 `~/Praxis`; `core/engine/routes.py`:615 `~/Praxis/roles/`; `core/template-home/README.md`:4 `~/Praxis`; `core/template-home/praxis.yaml`:3 `~/Praxis`; `core/template-home/praxis.yaml`:25 `~/Praxis/state`; `core/template-home/praxis.yaml`:28 `~/Praxis/memory`; `core/template-home/praxis.yaml`:29 `~/Praxis/memory/workspace.md`; `core/template-home/praxis.yaml`:30 `~/Praxis/memory/roles/`; `core/template-home/praxis.yaml`:31 `~/Praxis/memory/skills`; `core/template-home/praxis.yaml`:32 `~/Praxis/memory/people`; `core/template-home/praxis.yaml`:33 `~/Praxis/memory/decisions`; `core/template-home/praxis.yaml`:34 `~/Praxis/memory/domains`; `core/template-home/praxis.yaml`:35 `~/Praxis/memory/shared`; `core/template-home/praxis.yaml`:36 `~/Praxis/memory/ledgers`; `core/template-home/praxis.yaml`:37 `~/Praxis/memory/archive`; `core/template-home/praxis.yaml`:39 `~/Praxis/context`; `core/template-home/praxis.yaml`:40 `~/Praxis/context/principal.md`; `core/template-home/praxis.yaml`:41 `~/Praxis/context/north-star.md`; `core/template-home/praxis.yaml`:42 `~/Praxis/context/rules.md`; `core/template-home/praxis.yaml`:43 `~/Praxis/context/voice`; `core/template-home/praxis.yaml`:44 `~/Praxis/context/private-terms.txt`; `core/template-home/praxis.yaml`:48 `~/Praxis/skills`; `core/template-home/praxis.yaml`:49 `~/Praxis/skills/`; `core/tools/check.py`:9 `~/Praxis`; `core/tools/check.py`:16 `~/Praxis`; `core/tools/check_release.py`:91 `~/Praxis`; `core/tools/check_release.py`:223 `~/Praxis`; `core/tools/praxis_home.py`:2 `~/Praxis/praxis.yaml`; `core/tools/praxis_home.py`:4 `~/Praxis/praxis.yaml`; `core/tools/praxis_home.py`:170 `~/Praxis`; `extensions/hermes/build.py`:28 `~/Praxis`; `guide/concepts.md`:9 `~/Praxis`; `guide/connections.md`:58 `~/Praxis/state/knowledge-index/`; `guide/getting-started.md`:13 `~/Praxis`; `guide/getting-started.md`:17 `~/Praxis`; `guide/getting-started.md`:29 `~/Praxis/context/private-terms.txt`; `guide/getting-started.md`:37 `~/Praxis/praxis.yaml`; `guide/getting-started.md`:39 `~/Praxis/context/ENTRY.md`; `guide/getting-started.md`:41 `~/Praxis/context/private-terms.txt`; `guide/getting-started.md`:44 `~/Praxis/models.yaml`; `guide/getting-started.md`:46 `~/Praxis/roles/coordinator/`; `guide/getting-started.md`:46 `~/Praxis/bots/orca.yaml`; `guide/getting-started.md`:60 `~/Praxis`; `guide/getting-started.md`:60 `~/Praxis`; `guide/getting-started.md`:60 `~/Praxis`; `guide/getting-started.md`:69 `~/Praxis/bin/px`; `guide/getting-started.md`:75 `~/Praxis/.claude/skills/`; `guide/getting-started.md`:75 `~/Praxis/.agents/skills/`; `guide/getting-started.md`:77 `~/Praxis/CLAUDE.md`; `guide/getting-started.md`:77 `~/Praxis/AGENTS.md`; `guide/getting-started.md`:77 `~/Praxis/.claude/agents/`; `guide/getting-started.md`:80 `~/Praxis/bin/`; `guide/getting-started.md`:158 `~/Praxis`; `guide/getting-started.md`:186 `~/Praxis/state/knowledge-index/`; `guide/getting-started.md`:195 `~/Praxis/skills/my-first-skill/SKILL.md`; `guide/getting-started.md`:201 `~/Praxis/engine.json`; `guide/getting-started.md`:201 `~/Praxis/skills/workflow-plan/data/settings.json`; `guide/roles-and-bots.md`:8 `~/Praxis/roles/`; `guide/skills.md`:31 `~/Praxis/skills/`; `guide/skills.md`:69 `~/Praxis`; `guide/structure.md`:27 `~/Praxis/`; `guide/structure.md`:55 `~/Praxis`; `guide/structure.md`:67 `~/Praxis/state`; `guide/structure.md`:73 `~/Praxis/skills`; `guide/structure.md`:74 `~/Praxis/skills/`; `guide/structure.md`:109 `~/Praxis`; `tests/test_contract_check.py`:52 `~/Praxis`; `tests/test_release_check.py`:78 `~/Praxis`; `tests/test_release_check.py`:88 `~/Praxis`; `tests/test_release_check.py`:90 `~/Praxis`
-- Praxis's per-user folder (4): `core/engine/home.py`:48 `~/.config/praxis/`; `core/engine/routes.py`:1894 `~/.config/praxis/`; `core/template-home/praxis.yaml`:21 `~/.local/share/praxis/install`; `guide/structure.md`:64 `~/.local/share/praxis/install`
-- An agent program's standard folder (36): `README.md`:92 `~/.claude/skills`; `README.md`:92 `~/.claude/agents`; `README.md`:92 `~/.agents/skills`; `README.md`:92 `~/.codex`; `README.md`:92 `~/.local/bin`; `README.md`:106 `~/.claude/CLAUDE.md`; `README.md`:107 `~/.codex/AGENTS.md`; `WORKFLOWS.md`:30 `~/.local/bin/d2`; `adapters/build_launchers.py`:6 `~/.local/bin`; `adapters/build_launchers.py`:7 `~/.local/bin`; `adapters/build_launchers.py`:43 `~/.local/bin`; `adapters/build_launchers.py`:92 `~/.local/bin`; `adapters/install.py`:46 `~/.claude/skills`; `adapters/install.py`:46 `~/.agents/skills`; `core/engine/home.py`:47 `~/.hermes/.env`; `core/engine/home.py`:47 `~/.hermes/auth.json`; `core/engine/home.py`:47 `~/.hermes/gateway-connections.json`; `core/engine/home.py`:48 `~/.hermes/gateway-connection-tokens.json`; `core/engine/routes.py`:1891 `~/.hermes/.env`; `core/engine/routes.py`:1891 `~/.hermes/auth.json`; `core/engine/routes.py`:1892 `~/.hermes/gateway-connections.json`; `core/engine/routes.py`:1893 `~/.hermes/gateway-connection-tokens.json`; `guide/getting-started.md`:54 `~/.local/bin`; `guide/getting-started.md`:61 `~/.claude/skills`; `guide/getting-started.md`:61 `~/.claude/agents`; `guide/getting-started.md`:61 `~/.agents/skills`; `guide/getting-started.md`:61 `~/.codex`; `guide/getting-started.md`:61 `~/.local/bin`; `guide/getting-started.md`:78 `~/.claude/skills/`; `guide/getting-started.md`:78 `~/.agents/skills/`; `guide/getting-started.md`:79 `~/.claude/agents/`; `guide/getting-started.md`:79 `~/.claude/CLAUDE.md`; `guide/getting-started.md`:79 `~/.codex/AGENTS.md`; `guide/getting-started.md`:80 `~/.local/bin/`; `guide/getting-started.md`:87 `~/.claude/CLAUDE.md`; `guide/getting-started.md`:87 `~/.codex/AGENTS.md`
-- Bare root, naming no one (12): `adapters/install.py`:561 `~/`; `core/contracts/skill.md`:40 `/Users/`; `core/tools/check.py`:26 `/Users/`; `core/tools/check.py`:26 `~/`; `core/tools/check_release.py`:54 `/Users`; `core/tools/check_release.py`:54 `/home`; `core/tools/check_release.py`:58 `/Users`; `core/tools/check_release.py`:58 `/home`; `core/tools/praxis_home.py`:232 `~/`; `extensions/obsidian/connector.py`:1247 `~/`; `tests/test_install.py`:266 `/Users/`; `tests/test_release_check.py`:38 `/Users/`
-- Placeholder home (1): `core/engine/tests/test_routes.py`:904 `/Users/you`
-- System program, device or temporary folder (58): `adapters/build_entry.py`:1 `/usr/bin/env`; `adapters/build_launchers.py`:1 `/usr/bin/env`; `adapters/build_launchers.py`:79 `/dev/null`; `adapters/build_launchers.py`:83 `/bin/sh`; `adapters/build_user_level.py`:1 `/usr/bin/env`; `adapters/install.py`:1 `/usr/bin/env`; `adapters/install.py`:77 `/bin/sh`; `adapters/praxis_cli.py`:1 `/usr/bin/env`; `core/engine/routes.py`:47 `/bin/sh`; `core/engine/routes.py`:295 `/bin/sh`; `core/engine/routes.py`:296 `/bin/sh`; `core/engine/routes.py`:2101 `/bin/sh`; `core/engine/routes.py`:2102 `/bin/sh`; `core/engine/tests/fakes/bin/claude`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/codex`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/hermes`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/hermes`:116 `/bin/sh`; `core/engine/tests/fakes/bin/hermes`:117 `/dev/null`; `core/engine/tests/fakes/bin/orca`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/orca`:35 `/bin/sh`; `core/engine/tests/fakes/fakelib.py`:168 `/bin/sh`; `core/engine/tests/fakes/no_send.py`:1 `/usr/bin/env`; `core/engine/tests/run_tests.py`:193 `/bin/d2`; `core/engine/tests/run_tests.py`:1871 `/tmp/evil`; `core/engine/tests/run_tests.py`:1941 `/bin/sleep`; `core/engine/tests/test_hermes_custody.py`:220 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:222 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:263 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:333 `/usr/bin`; `core/engine/tests/test_routes.py`:803 `/tmp/evil`; `core/engine/tests/test_routes.py`:858 `/bin/sleep`; `core/engine/tests/test_routes.py`:1185 `/bin/sh`; `core/engine/tests/test_routes.py`:1185 `/bin/sleep`; `core/engine/tests/test_routes.py`:1185 `/bin/sleep`; `core/engine/tests/test_routes.py`:1235 `/bin/sh`; `core/engine/tests/test_routes.py`:1243 `/bin/sh`; `core/engine/tests/test_routes.py`:1259 `/bin/sh`; `core/engine/tests/test_routes.py`:1260 `/bin/sh`; `core/engine/tests/testhome.py`:21 `/tmp`; `core/skills/pdf-annotations/tools/pdf_annotations.py`:1 `/usr/bin/env`; `core/tools/check.py`:1 `/usr/bin/env`; `core/tools/check_release.py`:1 `/usr/bin/env`; `core/tools/praxis_home.py`:1 `/usr/bin/env`; `extensions/hermes/build.py`:1 `/usr/bin/env`; `extensions/obsidian/connector.py`:1 `/usr/bin/env`; `tests/test_install.py`:651 `/bin/sh`; `tests/test_install.py`:844 `/bin/sh`; `tests/test_install.py`:850 `/bin/sh`; `tests/test_install.py`:852 `/bin/sh`; `tests/test_install.py`:853 `/bin/sh`; `tests/test_install.py`:860 `/bin/sh`; `tests/test_install.py`:1123 `/bin/sh`; `tests/test_plainfile.py`:76 `/bin/sh`; `tests/test_sweeps.py`:242 `/bin/sh`; `tests/test_sweeps.py`:271 `/usr/bin`; `tests/test_sweeps.py`:271 `/bin`; `tests/test_sweeps.py`:271 `/usr/sbin`; `tests/test_sweeps.py`:271 `/sbin`
-- The quick start's example notes folder (9): `README.md`:113 `~/Notes`; `README.md`:114 `~/Notes/`; `README.md`:115 `~/Notes/`; `README.md`:116 `~/Notes`; `guide/connections.md`:53 `~/Notes`; `guide/getting-started.md`:178 `~/Notes`; `guide/getting-started.md`:179 `~/Notes/`; `guide/getting-started.md`:180 `~/Notes/`; `guide/getting-started.md`:181 `~/Notes`
+- Orca's standard folder (5.1.0) (9): `extensions/orca/README.md`:12 `~/.orca/bots`; `extensions/orca/build.py`:3 `~/.orca/bots`; `extensions/orca/build.py`:19 `~/.orca/bots`; `extensions/orca/build.py`:216 `~/.orca/bots`; `extensions/orca/connect.py`:51 `~/.orca/bots`; `extensions/orca/connect.py`:141 `~/.orca/bots`; `extensions/orca/room.py`:289 `~/Library/Application Support/orca`; `tests/fake_orca.py`:7 `~/.orca/bots`; `tests/fake_orca.py`:37 `~/.orca/bots`
+- Praxis's default home (214): `README.md`:29 `~/Praxis`; `README.md`:89 `~/Praxis`; `README.md`:95 `~/Praxis/praxis.yaml`; `README.md`:95 `~/Praxis/context/`; `README.md`:102 `~/Praxis`; `README.md`:102 `~/Praxis`; `README.md`:102 `~/Praxis`; `adapters/build_entry.py`:21 `~/Praxis`; `adapters/build_launchers.py`:46 `~/Praxis`; `adapters/build_launchers.py`:65 `$HOME/Praxis`; `adapters/build_user_level.py`:26 `~/Praxis`; `adapters/extension.py`:37 `~/Praxis`; `adapters/install.py`:2032 `~/Praxis`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:5 `~/Praxis`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:5 `~/Praxis/context/ENTRY.md`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:5 `~/Praxis/context/rules.md`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:6 `~/Praxis`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:9 `~/Praxis/praxis.yaml`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:11 `~/Praxis/tools.yaml`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:16 `~/Praxis/roles/`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:16 `~/Praxis/roles/registry.yaml`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:22 `~/Praxis/skills/`; `adapters/legacy/ENTRY.user.5.0.tmpl.md`:25 `~/Praxis/memory/skills/`; `adapters/praxis_cli.py`:37 `~/Praxis`; `adapters/setup.py`:124 `~/Praxis`; `adapters/setup.py`:193 `~/Praxis`; `adapters/setup.py`:193 `~/Praxis`; `adapters/setup.py`:194 `~/Praxis`; `core/engine/home.py`:3 `~/Praxis`; `core/engine/routes.py`:615 `~/Praxis/roles/`; `core/template-home/README.md`:4 `~/Praxis`; `core/template-home/praxis.yaml`:3 `~/Praxis`; `core/template-home/praxis.yaml`:25 `~/Praxis/state`; `core/template-home/praxis.yaml`:27 `~/Praxis/memory`; `core/template-home/praxis.yaml`:28 `~/Praxis/memory/workspace.md`; `core/template-home/praxis.yaml`:29 `~/Praxis/memory/roles/`; `core/template-home/praxis.yaml`:30 `~/Praxis/memory/skills`; `core/template-home/praxis.yaml`:31 `~/Praxis/memory/people`; `core/template-home/praxis.yaml`:32 `~/Praxis/memory/decisions`; `core/template-home/praxis.yaml`:33 `~/Praxis/memory/domains`; `core/template-home/praxis.yaml`:34 `~/Praxis/memory/shared`; `core/template-home/praxis.yaml`:35 `~/Praxis/memory/ledgers`; `core/template-home/praxis.yaml`:36 `~/Praxis/memory/archive`; `core/template-home/praxis.yaml`:38 `~/Praxis/context`; `core/template-home/praxis.yaml`:39 `~/Praxis/context/principal.md`; `core/template-home/praxis.yaml`:40 `~/Praxis/context/north-star.md`; `core/template-home/praxis.yaml`:41 `~/Praxis/context/rules.md`; `core/template-home/praxis.yaml`:42 `~/Praxis/context/voice`; `core/template-home/praxis.yaml`:43 `~/Praxis/context/private-terms.txt`; `core/template-home/praxis.yaml`:47 `~/Praxis/skills`; `core/template-home/praxis.yaml`:48 `~/Praxis/skills/`; `core/tools/check.py`:8 `~/Praxis`; `core/tools/check.py`:15 `~/Praxis`; `core/tools/check.py`:24 `~/Praxis`; `core/tools/check_release.py`:101 `~/Praxis`; `core/tools/check_release.py`:238 `~/Praxis`; `core/tools/connections.py`:101 `~/Praxis`; `core/tools/praxis_home.py`:2 `~/Praxis/praxis.yaml`; `core/tools/praxis_home.py`:4 `~/Praxis/praxis.yaml`; `core/tools/praxis_home.py`:170 `~/Praxis`; `extensions/hermes/build.py`:31 `~/Praxis`; `extensions/orca/build.py`:215 `~/Praxis`; `extensions/orca/room.py`:533 `~/Praxis`; `guide/concepts.md`:9 `~/Praxis`; `guide/connections.md`:67 `~/Praxis/state/knowledge-index/`; `guide/getting-started.md`:18 `~/Praxis`; `guide/getting-started.md`:23 `~/Praxis/state/primary`; `guide/getting-started.md`:26 `~/Praxis`; `guide/getting-started.md`:38 `~/Praxis/context/private-terms.txt`; `guide/getting-started.md`:46 `~/Praxis/praxis.yaml`; `guide/getting-started.md`:48 `~/Praxis/context/ENTRY.md`; `guide/getting-started.md`:50 `~/Praxis/context/private-terms.txt`; `guide/getting-started.md`:53 `~/Praxis/models.yaml`; `guide/getting-started.md`:55 `~/Praxis/roles/coordinator/`; `guide/getting-started.md`:55 `~/Praxis/bots/terminal.yaml`; `guide/getting-started.md`:69 `~/Praxis`; `guide/getting-started.md`:69 `~/Praxis`; `guide/getting-started.md`:69 `~/Praxis`; `guide/getting-started.md`:78 `~/Praxis/bin/px`; `guide/getting-started.md`:84 `~/Praxis/.claude/skills/`; `guide/getting-started.md`:84 `~/Praxis/.agents/skills/`; `guide/getting-started.md`:86 `~/Praxis/CLAUDE.md`; `guide/getting-started.md`:86 `~/Praxis/AGENTS.md`; `guide/getting-started.md`:86 `~/Praxis/.claude/agents/`; `guide/getting-started.md`:90 `~/Praxis/bin/`; `guide/getting-started.md`:167 `~/Praxis`; `guide/getting-started.md`:196 `~/Praxis/state/knowledge-index/`; `guide/getting-started.md`:206 `~/Praxis/skills/my-first-skill/SKILL.md`; `guide/getting-started.md`:213 `~/Praxis/engine.json`; `guide/getting-started.md`:213 `~/Praxis/skills/workflow-plan/data/settings.json`; `guide/manual/MANUAL.md`:41 `~/Praxis`; `guide/manual/MANUAL.md`:82 `~/Praxis`; `guide/manual/MANUAL.md`:83 `~/Praxis`; `guide/manual/MANUAL.md`:104 `~/Praxis`; `guide/manual/MANUAL.md`:105 `~/Praxis`; `guide/manual/MANUAL.md`:106 `~/Praxis`; `guide/manual/MANUAL.md`:140 `~/Praxis`; `guide/manual/MANUAL.md`:142 `~/Praxis`; `guide/manual/MANUAL.md`:147 `~/Praxis/`; `guide/manual/MANUAL.md`:205 `~/Praxis/praxis.yaml`; `guide/manual/MANUAL.md`:209 `~/Praxis`; `guide/manual/MANUAL.md`:254 `~/Praxis/memory/skills/`; `guide/manual/MANUAL.md`:278 `~/Praxis/skills/`; `guide/manual/MANUAL.md`:286 `~/Praxis/praxis.yaml`; `guide/manual/MANUAL.md`:301 `~/Praxis/roles/registry.yaml`; `guide/manual/MANUAL.md`:310 `~/Praxis/roles/`; `guide/manual/MANUAL.md`:317 `~/Praxis/roles/registry.yaml`; `guide/manual/MANUAL.md`:323 `~/Praxis/bots/terminal.yaml`; `guide/manual/MANUAL.md`:323 `~/Praxis/bin/`; `guide/manual/MANUAL.md`:527 `~/Praxis/routines/`; `guide/manual/MANUAL.md`:545 `~/Praxis/routines/OWNERS.yaml`; `guide/manual/MANUAL.md`:644 `~/Praxis/bundles/`; `guide/manual/MANUAL.md`:644 `~/Praxis/bundles.yaml`; `guide/manual/MANUAL.md`:646 `~/Praxis/skills/`; `guide/manual/MANUAL.md`:646 `~/Praxis/memory/skills/`; `guide/manual/MANUAL.md`:688 `~/Praxis/state/knowledge-index/`; `guide/manual/MANUAL.md`:690 `~/Praxis/praxis.yaml`; `guide/manual/MANUAL.md`:731 `~/Praxis/praxis.yaml`; `guide/manual/MANUAL.md`:743 `~/Praxis/state/knowledge-index/`; `guide/manual/MANUAL.md`:779 `~/Praxis`; `guide/manual/MANUAL.md`:821 `~/Praxis`; `guide/manual/MANUAL.md`:823 `~/Praxis`; `guide/manual/chapters/01-what-praxis-is.md`:11 `~/Praxis`; `guide/manual/chapters/02-installing-and-updating.md`:21 `~/Praxis`; `guide/manual/chapters/02-installing-and-updating.md`:22 `~/Praxis`; `guide/manual/chapters/02-installing-and-updating.md`:43 `~/Praxis`; `guide/manual/chapters/02-installing-and-updating.md`:44 `~/Praxis`; `guide/manual/chapters/02-installing-and-updating.md`:45 `~/Praxis`; `guide/manual/chapters/03-the-home.md`:3 `~/Praxis`; `guide/manual/chapters/03-the-home.md`:5 `~/Praxis`; `guide/manual/chapters/03-the-home.md`:10 `~/Praxis/`; `guide/manual/chapters/03-the-home.md`:68 `~/Praxis/praxis.yaml`; `guide/manual/chapters/03-the-home.md`:72 `~/Praxis`; `guide/manual/chapters/04-using-a-skill.md`:33 `~/Praxis/memory/skills/`; `guide/manual/chapters/04-using-a-skill.md`:57 `~/Praxis/skills/`; `guide/manual/chapters/04-using-a-skill.md`:65 `~/Praxis/praxis.yaml`; `guide/manual/chapters/04-using-a-skill.md`:80 `~/Praxis/roles/registry.yaml`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:7 `~/Praxis/roles/`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:14 `~/Praxis/roles/registry.yaml`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:20 `~/Praxis/bots/terminal.yaml`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:20 `~/Praxis/bin/`; `guide/manual/chapters/07-routines.md`:7 `~/Praxis/routines/`; `guide/manual/chapters/07-routines.md`:25 `~/Praxis/routines/OWNERS.yaml`; `guide/manual/chapters/08-bundles.md`:50 `~/Praxis/bundles/`; `guide/manual/chapters/08-bundles.md`:50 `~/Praxis/bundles.yaml`; `guide/manual/chapters/08-bundles.md`:52 `~/Praxis/skills/`; `guide/manual/chapters/08-bundles.md`:52 `~/Praxis/memory/skills/`; `guide/manual/chapters/09-notes.md`:13 `~/Praxis/state/knowledge-index/`; `guide/manual/chapters/09-notes.md`:15 `~/Praxis/praxis.yaml`; `guide/manual/chapters/09-notes.md`:56 `~/Praxis/praxis.yaml`; `guide/manual/chapters/09-notes.md`:68 `~/Praxis/state/knowledge-index/`; `guide/manual/chapters/10-when-something-goes-wrong.md`:18 `~/Praxis`; `guide/manual/chapters/10-when-something-goes-wrong.md`:60 `~/Praxis`; `guide/manual/chapters/10-when-something-goes-wrong.md`:62 `~/Praxis`; `guide/manual/manual.html`:73 `~/Praxis`; `guide/manual/manual.html`:92 `~/Praxis`; `guide/manual/manual.html`:94 `~/Praxis`; `guide/manual/manual.html`:108 `~/Praxis`; `guide/manual/manual.html`:110 `~/Praxis`; `guide/manual/manual.html`:112 `~/Praxis`; `guide/manual/manual.html`:137 `~/Praxis`; `guide/manual/manual.html`:138 `~/Praxis`; `guide/manual/manual.html`:140 `~/Praxis/`; `guide/manual/manual.html`:201 `~/Praxis/praxis.yaml`; `guide/manual/manual.html`:202 `~/Praxis`; `guide/manual/manual.html`:219 `~/Praxis/memory/skills/`; `guide/manual/manual.html`:230 `~/Praxis/skills/`; `guide/manual/manual.html`:235 `~/Praxis/praxis.yaml`; `guide/manual/manual.html`:241 `~/Praxis/roles/registry.yaml`; `guide/manual/manual.html`:245 `~/Praxis/roles/`; `guide/manual/manual.html`:255 `~/Praxis/roles/registry.yaml`; `guide/manual/manual.html`:258 `~/Praxis/bots/terminal.yaml`; `guide/manual/manual.html`:258 `~/Praxis/bin/`; `guide/manual/manual.html`:390 `~/Praxis/routines/`; `guide/manual/manual.html`:402 `~/Praxis/routines/OWNERS.yaml`; `guide/manual/manual.html`:463 `~/Praxis/bundles/`; `guide/manual/manual.html`:463 `~/Praxis/bundles.yaml`; `guide/manual/manual.html`:464 `~/Praxis/skills/`; `guide/manual/manual.html`:464 `~/Praxis/memory/skills/`; `guide/manual/manual.html`:481 `~/Praxis/state/knowledge-index/`; `guide/manual/manual.html`:482 `~/Praxis/praxis.yaml`; `guide/manual/manual.html`:510 `~/Praxis/praxis.yaml`; `guide/manual/manual.html`:515 `~/Praxis/state/knowledge-index/`; `guide/manual/manual.html`:534 `~/Praxis`; `guide/manual/manual.html`:561 `~/Praxis`; `guide/manual/manual.html`:565 `~/Praxis`; `guide/roles-and-bots.md`:8 `~/Praxis/roles/`; `guide/skills.md`:31 `~/Praxis/skills/`; `guide/skills.md`:71 `~/Praxis`; `guide/structure.md`:29 `~/Praxis/`; `guide/structure.md`:57 `~/Praxis`; `guide/structure.md`:69 `~/Praxis/state`; `guide/structure.md`:75 `~/Praxis/skills`; `guide/structure.md`:76 `~/Praxis/skills/`; `guide/structure.md`:116 `~/Praxis`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:5 `~/Praxis`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:5 `~/Praxis/context/ENTRY.md`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:5 `~/Praxis/context/rules.md`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:6 `~/Praxis`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:9 `~/Praxis/praxis.yaml`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:11 `~/Praxis/tools.yaml`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:16 `~/Praxis/roles/`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:16 `~/Praxis/roles/registry.yaml`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:22 `~/Praxis/skills/`; `tests/fixtures/entry-5.0/ENTRY.user.tmpl.md`:25 `~/Praxis/memory/skills/`; `tests/test_contract_check.py`:52 `~/Praxis`; `tests/test_entry_files.py`:39 `~/Praxis`; `tests/test_entry_files.py`:40 `~/Praxis`; `tests/test_plumbing.py`:44 `~/Praxis`; `tests/test_plumbing_sweeps.py`:11 `~/Praxis`; `tests/test_plumbing_sweeps.py`:11 `~/Praxis/state`; `tests/test_release_check.py`:78 `~/Praxis`; `tests/test_release_check.py`:88 `~/Praxis`; `tests/test_release_check.py`:90 `~/Praxis`
+- Praxis's per-user folder (5): `core/engine/home.py`:48 `~/.config/praxis/`; `core/engine/routes.py`:2111 `~/.config/praxis/`; `core/template-home/praxis.yaml`:21 `~/.local/share/praxis/install`; `guide/structure.md`:66 `~/.local/share/praxis/install`; `tests/madeup.py`:92 `~/.local/share/praxis/install`
+- A made-up folder in a test, an example or a message (5.1.0) (14): `adapters/setup.py`:124 `~/praxis`; `adapters/setup.py`:432 `~/Praxis-briefs`; `core/tools/knowledge/tests/test_connector.py`:1014 `~/vault`; `tests/test_bundles_safety.py`:179 `$HOME/notes`; `tests/test_bundles_safety.py`:1091 `$HOME/notes`; `tests/test_manual.py`:420 `~/somewhere/state`; `tests/test_manual.py`:421 `~/somewhere/state/manual`; `tests/test_plumbing.py`:42 `$HOME/Elsewhere/Home`; `tests/test_plumbing.py`:44 `~/Elsewhere/Home/context/ENTRY.md`; `tests/test_series2_children.py`:42 `~/Briefs`; `tests/test_setup.py`:8 `~/Briefs`; `tests/test_setup.py`:177 `~/Praxis-briefs`; `tests/test_setup_after_a_stop.py`:12 `~/Briefs`; `tests/test_setup_orca_sweeps.py`:92 `~/Briefs`
+- A system file a test refuses to touch (5.1.0) (3): `tests/test_bundles.py`:29 `/etc/hosts`; `tests/test_bundles.py`:30 `/etc`; `tests/test_bundles_safety.py`:1060 `/etc/hosts`
+- An agent program's standard folder (111): `CHANGELOG.md`:15 `~/.claude/CLAUDE.md`; `CHANGELOG.md`:15 `~/.codex/AGENTS.md`; `README.md`:103 `~/.claude/skills`; `README.md`:103 `~/.claude/agents`; `README.md`:103 `~/.agents/skills`; `README.md`:103 `~/.codex`; `README.md`:103 `~/.local/bin`; `README.md`:117 `~/.claude/CLAUDE.md`; `README.md`:118 `~/.claude/praxis-entry.md`; `README.md`:118 `~/.codex/AGENTS.md`; `WORKFLOWS.md`:30 `~/.local/bin/d2`; `adapters/build_launchers.py`:7 `~/.local/bin`; `adapters/build_launchers.py`:10 `~/.local/bin`; `adapters/build_launchers.py`:10 `~/.local/bin`; `adapters/build_launchers.py`:47 `~/.local/bin`; `adapters/build_launchers.py`:108 `~/.local/bin`; `adapters/build_user_level.py`:3 `~/.claude/CLAUDE.md`; `adapters/build_user_level.py`:3 `~/.codex/AGENTS.md`; `adapters/build_user_level.py`:7 `~/.claude/skills`; `adapters/build_user_level.py`:7 `~/.claude/agents`; `adapters/build_user_level.py`:7 `~/.agents/skills`; `adapters/build_user_level.py`:8 `~/.codex`; `adapters/build_user_level.py`:49 `~/.claude/praxis-entry.md`; `adapters/build_user_level.py`:165 `~/.claude/praxis-entry.md`; `adapters/build_user_level.py`:177 `~/.claude`; `adapters/install.py`:47 `~/.claude/skills`; `adapters/install.py`:47 `~/.agents/skills`; `adapters/setup.py`:6 `~/.local/bin`; `adapters/setup.py`:13 `~/.local/bin/px`; `adapters/setup.py`:135 `~/.claude/CLAUDE.md`; `adapters/setup.py`:135 `~/.codex/AGENTS.md`; `adapters/setup.py`:141 `~/.local/bin`; `adapters/setup.py`:142 `~/.local/bin`; `adapters/setup.py`:347 `~/.local/bin/px`; `adapters/setup.py`:352 `~/.local/bin/px`; `core/engine/home.py`:47 `~/.hermes/.env`; `core/engine/home.py`:47 `~/.hermes/auth.json`; `core/engine/home.py`:47 `~/.hermes/gateway-connections.json`; `core/engine/home.py`:48 `~/.hermes/gateway-connection-tokens.json`; `core/engine/routes.py`:2108 `~/.hermes/.env`; `core/engine/routes.py`:2108 `~/.hermes/auth.json`; `core/engine/routes.py`:2109 `~/.hermes/gateway-connections.json`; `core/engine/routes.py`:2110 `~/.hermes/gateway-connection-tokens.json`; `extensions/orca/room.py`:13 `~/.claude`; `extensions/orca/room.py`:14 `~/.codex`; `extensions/orca/room.py`:327 `~/.claude`; `extensions/orca/room.py`:328 `~/.codex`; `extensions/orca/room.py`:332 `~/.claude`; `extensions/orca/room.py`:334 `~/.codex`; `guide/getting-started.md`:63 `~/.local/bin`; `guide/getting-started.md`:70 `~/.claude/skills`; `guide/getting-started.md`:70 `~/.claude/agents`; `guide/getting-started.md`:70 `~/.agents/skills`; `guide/getting-started.md`:70 `~/.codex`; `guide/getting-started.md`:70 `~/.local/bin`; `guide/getting-started.md`:87 `~/.claude/skills/`; `guide/getting-started.md`:87 `~/.agents/skills/`; `guide/getting-started.md`:88 `~/.claude/agents/`; `guide/getting-started.md`:88 `~/.claude/praxis-entry.md`; `guide/getting-started.md`:89 `~/.claude/CLAUDE.md`; `guide/getting-started.md`:89 `~/.codex/AGENTS.md`; `guide/getting-started.md`:90 `~/.local/bin/`; `guide/getting-started.md`:99 `~/.claude/agents/`; `guide/getting-started.md`:100 `~/.claude/commands/`; `guide/getting-started.md`:103 `~/.claude/CLAUDE.md`; `guide/getting-started.md`:103 `~/.codex/AGENTS.md`; `guide/manual/MANUAL.md`:82 `~/.local/bin`; `guide/manual/MANUAL.md`:83 `~/.local/bin/px`; `guide/manual/MANUAL.md`:323 `~/.local/bin/`; `guide/manual/MANUAL.md`:323 `~/.local/bin/`; `guide/manual/MANUAL.md`:865 `~/.claude/CLAUDE.md`; `guide/manual/MANUAL.md`:865 `~/.codex/AGENTS.md`; `guide/manual/MANUAL.md`:1257 `~/.claude/skills`; `guide/manual/MANUAL.md`:1257 `~/.agents/skills`; `guide/manual/MANUAL.md`:1274 `~/.local/bin`; `guide/manual/MANUAL.md`:1281 `~/.local/bin/px`; `guide/manual/MANUAL.md`:1450 `~/.claude`; `guide/manual/MANUAL.md`:1451 `~/.codex`; `guide/manual/chapters/02-installing-and-updating.md`:21 `~/.local/bin`; `guide/manual/chapters/02-installing-and-updating.md`:22 `~/.local/bin/px`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:20 `~/.local/bin/`; `guide/manual/chapters/05-roles-and-handing-work-on.md`:20 `~/.local/bin/`; `guide/manual/manual.html`:92 `~/.local/bin`; `guide/manual/manual.html`:94 `~/.local/bin/px`; `guide/manual/manual.html`:258 `~/.local/bin/`; `guide/manual/manual.html`:258 `~/.local/bin/`; `guide/manual/manual.html`:601 `~/.claude/CLAUDE.md`; `guide/manual/manual.html`:601 `~/.codex/AGENTS.md`; `guide/manual/manual.html`:861 `~/.claude/skills`; `guide/manual/manual.html`:861 `~/.agents/skills`; `guide/manual/manual.html`:873 `~/.local/bin`; `guide/manual/manual.html`:880 `~/.local/bin/px`; `guide/manual/manual.html`:1029 `~/.claude`; `guide/manual/manual.html`:1030 `~/.codex`; `tests/BARE-TEST.md`:7 `~/.claude/skills`; `tests/BARE-TEST.md`:7 `~/.claude/agents`; `tests/BARE-TEST.md`:8 `~/.agents/skills`; `tests/BARE-TEST.md`:8 `~/.codex`; `tests/BARE-TEST.md`:8 `~/.local/bin`; `tests/test_bundles_safety.py`:939 `~/.claude/skills/k-step`; `tests/test_entry_files.py`:1 `~/.claude/CLAUDE.md`; `tests/test_entry_files.py`:1 `~/.codex/AGENTS.md`; `tests/test_entry_files.py`:9 `~/.claude/praxis-entry.md`; `tests/test_plumbing.py`:25 `~/.claude`; `tests/test_plumbing.py`:25 `~/.agents`; `tests/test_plumbing.py`:25 `~/.codex`; `tests/test_plumbing.py`:25 `~/.local/bin`; `tests/test_round2.py`:55 `~/.claude/praxis-entry.md`; `tests/test_round2.py`:59 `~/.claude/praxis-entry.md`; `tests/test_round2.py`:63 `~/.claude/praxis-entry.md`; `tests/test_setup.py`:157 `~/.claude/CLAUDE.md`
+- Bare root, naming no one (21): `adapters/build_launchers.py`:56 `$HOME/`; `adapters/build_user_level.py`:152 `~/`; `adapters/install.py`:667 `~/`; `adapters/setup.py`:75 `~/`; `adapters/setup.py`:139 `~/`; `core/contracts/skill.md`:40 `/Users/`; `core/tools/check.py`:34 `/Users/`; `core/tools/check.py`:34 `~/`; `core/tools/check_release.py`:64 `/Users`; `core/tools/check_release.py`:64 `/home`; `core/tools/check_release.py`:68 `/Users`; `core/tools/check_release.py`:68 `/home`; `core/tools/knowledge/connector.py`:1237 `~/`; `core/tools/knowledge/tests/fixtures/connector-d6b93ad.py`:1151 `~/`; `core/tools/praxis_home.py`:232 `~/`; `tests/test_install.py`:266 `/Users/`; `tests/test_project_rooms.py`:117 `/home`; `tests/test_project_rooms.py`:120 `/home`; `tests/test_release_check.py`:38 `/Users/`; `tests/test_workflow_room.py`:406 `/home`; `tests/test_workflow_room.py`:408 `/home`
+- Placeholder home (3): `core/engine/tests/test_routes.py`:904 `/Users/you`; `guide/manual/MANUAL.md`:205 `/Users/you/Documents`; `guide/manual/chapters/03-the-home.md`:68 `/Users/you/Documents`
+- System program, device or temporary folder (132): `adapters/build_entry.py`:1 `/usr/bin/env`; `adapters/build_launchers.py`:1 `/usr/bin/env`; `adapters/build_launchers.py`:95 `/dev/null`; `adapters/build_launchers.py`:99 `/bin/sh`; `adapters/build_user_level.py`:1 `/usr/bin/env`; `adapters/bundle.py`:1 `/usr/bin/env`; `adapters/bundle.py`:366 `/tmp`; `adapters/install.py`:1 `/usr/bin/env`; `adapters/install.py`:78 `/bin/sh`; `adapters/praxis_cli.py`:1 `/usr/bin/env`; `core/engine/routes.py`:47 `/bin/sh`; `core/engine/routes.py`:295 `/bin/sh`; `core/engine/routes.py`:296 `/bin/sh`; `core/engine/routes.py`:2318 `/bin/sh`; `core/engine/routes.py`:2319 `/bin/sh`; `core/engine/tests/fakes/bin/claude`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/codex`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/hermes`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/hermes`:116 `/bin/sh`; `core/engine/tests/fakes/bin/hermes`:117 `/dev/null`; `core/engine/tests/fakes/bin/orca`:1 `/usr/bin/env`; `core/engine/tests/fakes/bin/orca`:35 `/bin/sh`; `core/engine/tests/fakes/fakelib.py`:168 `/bin/sh`; `core/engine/tests/fakes/no_send.py`:1 `/usr/bin/env`; `core/engine/tests/run_tests.py`:193 `/bin/d2`; `core/engine/tests/run_tests.py`:1871 `/tmp/evil`; `core/engine/tests/run_tests.py`:1941 `/bin/sleep`; `core/engine/tests/test_hermes_custody.py`:220 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:222 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:263 `/usr/bin`; `core/engine/tests/test_hermes_custody.py`:333 `/usr/bin`; `core/engine/tests/test_routes.py`:803 `/tmp/evil`; `core/engine/tests/test_routes.py`:858 `/bin/sleep`; `core/engine/tests/test_routes.py`:1185 `/bin/sh`; `core/engine/tests/test_routes.py`:1185 `/bin/sleep`; `core/engine/tests/test_routes.py`:1185 `/bin/sleep`; `core/engine/tests/test_routes.py`:1235 `/bin/sh`; `core/engine/tests/test_routes.py`:1243 `/bin/sh`; `core/engine/tests/test_routes.py`:1259 `/bin/sh`; `core/engine/tests/test_routes.py`:1260 `/bin/sh`; `core/engine/tests/testhome.py`:21 `/tmp`; `core/skills/pdf-annotations/tools/pdf_annotations.py`:1 `/usr/bin/env`; `core/tools/check.py`:1 `/usr/bin/env`; `core/tools/check_bundle.py`:1 `/usr/bin/env`; `core/tools/check_release.py`:1 `/usr/bin/env`; `core/tools/connections.py`:1 `/usr/bin/env`; `core/tools/knowledge/connector.py`:1 `/usr/bin/env`; `core/tools/knowledge/tests/fixtures/connector-d6b93ad.py`:1 `/usr/bin/env`; `core/tools/manual.py`:1 `/usr/bin/env`; `core/tools/manual.py`:79 `/tmp`; `core/tools/praxis_home.py`:1 `/usr/bin/env`; `extensions/hermes/build.py`:1 `/usr/bin/env`; `extensions/hermes/connect.py`:1 `/usr/bin/env`; `extensions/obsidian/connect.py`:1 `/usr/bin/env`; `extensions/obsidian/connector.py`:1 `/usr/bin/env`; `extensions/orca/build.py`:1 `/usr/bin/env`; `extensions/orca/connect.py`:1 `/usr/bin/env`; `extensions/orca/room.py`:1 `/usr/bin/env`; `tests/madeup.py`:14 `/bin/sh`; `tests/madeup.py`:31 `/bin/sh`; `tests/madeup.py`:39 `/usr/bin`; `tests/madeup.py`:39 `/bin`; `tests/test_build_rule.py`:55 `/bin/ls`; `tests/test_build_rule.py`:188 `/bin/chmod`; `tests/test_build_rule.py`:198 `/bin/chmod`; `tests/test_bundles.py`:27 `/bin/sh`; `tests/test_bundles.py`:170 `/usr/bin`; `tests/test_bundles.py`:170 `/bin`; `tests/test_bundles.py`:170 `/usr/sbin`; `tests/test_bundles.py`:170 `/sbin`; `tests/test_bundles.py`:254 `/bin/sh`; `tests/test_bundles.py`:347 `/bin/sh`; `tests/test_bundles.py`:394 `/usr/bin`; `tests/test_bundles.py`:394 `/bin`; `tests/test_bundles.py`:394 `/usr/sbin`; `tests/test_bundles.py`:394 `/sbin`; `tests/test_bundles.py`:405 `/usr/bin`; `tests/test_bundles.py`:405 `/bin`; `tests/test_bundles.py`:405 `/usr/sbin`; `tests/test_bundles.py`:405 `/sbin`; `tests/test_bundles_safety.py`:45 `/usr/bin`; `tests/test_bundles_safety.py`:45 `/bin`; `tests/test_bundles_safety.py`:45 `/usr/sbin`; `tests/test_bundles_safety.py`:45 `/sbin`; `tests/test_bundles_safety.py`:200 `/bin/sh`; `tests/test_bundles_safety.py`:228 `/usr/bin`; `tests/test_bundles_safety.py`:228 `/bin`; `tests/test_bundles_safety.py`:228 `/usr/sbin`; `tests/test_bundles_safety.py`:228 `/sbin`; `tests/test_bundles_safety.py`:244 `/usr/bin`; `tests/test_bundles_safety.py`:244 `/bin`; `tests/test_bundles_safety.py`:244 `/usr/sbin`; `tests/test_bundles_safety.py`:244 `/sbin`; `tests/test_bundles_safety.py`:444 `/usr/bin`; `tests/test_bundles_safety.py`:444 `/bin`; `tests/test_bundles_safety.py`:493 `/bin/sh`; `tests/test_bundles_safety.py`:905 `/usr/bin`; `tests/test_bundles_safety.py`:905 `/bin`; `tests/test_bundles_safety.py`:905 `/usr/sbin`; `tests/test_bundles_safety.py`:905 `/sbin`; `tests/test_install.py`:676 `/bin/sh`; `tests/test_install.py`:869 `/bin/sh`; `tests/test_install.py`:875 `/bin/sh`; `tests/test_install.py`:877 `/bin/sh`; `tests/test_install.py`:878 `/bin/sh`; `tests/test_install.py`:885 `/bin/sh`; `tests/test_install.py`:1148 `/bin/sh`; `tests/test_install.py`:1762 `/bin/chmod`; `tests/test_install.py`:1766 `/bin/ls`; `tests/test_knowledge_core.py`:27 `/bin/sh`; `tests/test_plainfile.py`:76 `/bin/sh`; `tests/test_plainfile.py`:247 `/bin/chmod`; `tests/test_plainfile.py`:248 `/bin/chmod`; `tests/test_plumbing_sweeps.py`:40 `/bin/sh`; `tests/test_plumbing_sweeps.py`:115 `/usr/bin`; `tests/test_plumbing_sweeps.py`:115 `/bin`; `tests/test_round2.py`:147 `/usr/bin/git`; `tests/test_series2_children.py`:41 `/usr/bin/git`; `tests/test_setup_after_a_stop.py`:21 `/bin/sh`; `tests/test_setup_orca_sweeps.py`:25 `/bin/sh`; `tests/test_setup_orca_sweeps.py`:66 `/usr/bin`; `tests/test_setup_orca_sweeps.py`:66 `/bin`; `tests/test_setup_orca_sweeps.py`:81 `/bin/sh`; `tests/test_sweeps.py`:424 `/bin/sh`; `tests/test_sweeps.py`:472 `/usr/bin`; `tests/test_sweeps.py`:472 `/bin`; `tests/test_sweeps.py`:472 `/usr/sbin`; `tests/test_sweeps.py`:472 `/sbin`; `tests/test_workflow_room.py`:63 `/bin/sh`; `tests/writer_sweep.py`:75 `/bin/sh`; `tests/writer_sweep.py`:86 `/usr/bin`; `tests/writer_sweep.py`:86 `/bin`
+- The quick start's example notes folder (9): `README.md`:125 `~/Notes`; `README.md`:126 `~/Notes/`; `README.md`:127 `~/Notes/`; `README.md`:128 `~/Notes`; `guide/connections.md`:62 `~/Notes`; `guide/getting-started.md`:187 `~/Notes`; `guide/getting-started.md`:188 `~/Notes/`; `guide/getting-started.md`:189 `~/Notes/`; `guide/getting-started.md`:190 `~/Notes`
 - The skill contract's own example (1): `core/contracts/skill.md`:40 `~/.something`

@@ -228,5 +228,34 @@ class Strict(unittest.TestCase):
                 os.lstat = self.real_lstat
 
 
+
+class TheBuildsLooks(unittest.TestCase):
+    """What the installer's build looks at besides bytes and mode: an access-control list through an open descriptor,
+    the flags, and a folder listed through its descriptor."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.d = Path(self.tmp.name); self.addCleanup(self.tmp.cleanup)
+        (self.d / "f").write_bytes(b"x"); (self.d / "sub").mkdir()
+
+    def opened(self, p):
+        fd = os.open(p, os.O_RDONLY | os.O_NOFOLLOW); self.addCleanup(os.close, fd); return fd
+
+    @unittest.skipUnless(sys.platform == "darwin", "chmod +a is macOS's")
+    def test_an_access_control_entry_is_seen_on_a_file_and_a_folder(self):
+        import subprocess
+        self.assertFalse(pf.acl(self.opened(self.d / "f"))); self.assertFalse(pf.acl(self.opened(self.d / "sub")))
+        subprocess.run(["/bin/chmod", "+a", "everyone allow write", str(self.d / "f")], check=True)
+        subprocess.run(["/bin/chmod", "+a", "everyone allow add_file", str(self.d / "sub")], check=True)
+        self.assertTrue(pf.acl(self.opened(self.d / "f"))); self.assertTrue(pf.acl(self.opened(self.d / "sub")))
+
+    def test_a_descriptor_that_cannot_answer_is_unknown(self):
+        fd = self.opened(self.d / "f"); bad = os.dup(fd); os.close(bad)
+        self.assertRaises(pf.Unknown, pf.acl, bad)
+
+    def test_flags_and_a_folder_listed_through_its_descriptor(self):
+        self.assertEqual(pf.flags(os.lstat(self.d / "f")), getattr(os.lstat(self.d / "f"), "st_flags", 0))
+        self.assertEqual(pf.names(self.opened(self.d)), ["f", "sub"])
+
+
 if __name__ == "__main__":
     unittest.main()

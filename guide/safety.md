@@ -22,11 +22,11 @@ where the edit is the skill's stated output. `send` always needs a person, whate
 
 ## Staging, never sending
 
-The skills that touch mail, calendars or other people stop at the draft. A skill that handles mail, for example,
-turns each message into a staged reply, a brief, a filed document or one precise question, and sends nothing. The
-person reads the draft and sends it, or tells an agent to, in that conversation. The workflow engine keeps the same
-rule for every agent it starts: a piece of a job sends nothing, and the home's send guard must be in force before any
-agent starts.
+The skills that touch mail, calendars or other people stop at the draft. A skill that handles mail would, for example,
+turn each message into a staged reply, a brief, a filed document or one precise question, and send nothing. The person
+reads the draft and sends it, or tells an agent to, in that conversation. The workflow engine keeps the same rule for
+every agent it starts: a piece of a job sends nothing, and the home's send guard must be in force before any agent
+starts.
 
 The generated doorways repeat the rule where every agent reads it: a step marked `[send]` always needs the principal,
 and a one-shot role run (`alex --ask`) is told never to send, submit or publish and to stop where the work needs the

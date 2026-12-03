@@ -1,0 +1,5 @@
+{"observed": "orca bot list --json, Orca 1.4.284, read only on 2 December 2026; names, ids, text and computer names made up",
+ "set_up_elsewhere": {"id": "00000000-0000-4000-8000-000000000001", "name": "Wren", "agent": "codex", "paused": false, "specialty": "Wren keeps the shelf in order.", "linked": [], "server": {"name": "Lantern", "on": "Lantern"}},
+ "not_set_up_here": {"id": "00000000-0000-4000-8000-000000000002", "name": "Moss Desk", "agent": "claude", "paused": false, "linked": [], "specialty": null, "chats": {"count": 1, "home": true}},
+ "not_set_up_elsewhere": {"id": "00000000-0000-4000-8000-000000000003", "name": "Fern Desk", "agent": "codex", "paused": false, "specialty": null, "linked": [], "server": {"name": "Lantern", "on": "Lantern"}},
+ "chats_of_a_bot_elsewhere": {"exit": 1, "answer": {"ok": false, "error": {"code": "invalid_argument", "message": "No bot named Fern Desk"}}}}

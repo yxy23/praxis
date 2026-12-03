@@ -1,0 +1,12 @@
+# The manual's chapters, in order: one line each, `NN-name: Title` (core/tools/manual.py).
+# A chapter is guide/manual/chapters/NN-name.md; a home may replace one with <home>/manual/chapters/NN-name.md.
+01-what-praxis-is: What Praxis is
+02-installing-and-updating: Installing and updating
+03-the-home: The home
+04-using-a-skill: Using a skill
+05-roles-and-handing-work-on: Roles and handing work on
+06-the-workflow: The workflow
+07-routines: Routines
+08-bundles: Bundles
+09-notes: Notes
+10-when-something-goes-wrong: When something goes wrong

@@ -20,13 +20,14 @@ broken; how to find the role for a request. It never restates a skill or a role.
 A loader names what to read for a domain (a paper, a course, a programme) and the questions to answer before
 working. It reads from memory and knowledge by handle and produces a short working brief. It is not a skill:
 it has no output of its own. A loader folder may hold `references/` and `tools/` like a skill, and a private
-loader lives in `<home>/context/loaders/`. Modes that change a record (closing a session, scaffolding a note) are
+loader lives in `<home>/context/loaders/` or in an added bundle's `loaders/` (bundle.md). Modes that change a record (closing a session, scaffolding a note) are
 labelled with their effect class.
 
 ## Handles
 
 `<home>/praxis.yaml` maps handles to places on this machine: `memory`, `context`, `knowledge`, `out:<name>`,
-`state`, and the implementation of each tool interface. Skills, roles and loaders use handles only.
+`state`, and the implementation of each tool interface. Skills, roles and loaders use handles only. `ref` also
+names each added bundle's `references/<name>.md`, as an installation maps it.
 
 ## Budget
 

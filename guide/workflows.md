@@ -6,8 +6,9 @@ an independent inspection before a result is accepted. The engine that runs it i
 in `core/contracts/engine.md`, and its verbs are in `core/tools/job/TOOL.md`. `WORKFLOWS.md` at the top of the
 repository is the engine's own setup guide.
 
-Two skills belong to it, both in `core/skills/` and both held (see the status below): `workflow-plan`, the
-procedure for breaking a task into a graph, and `workflow-inspect`, the procedure for one inspection piece.
+Three skills belong to it, all in `core/skills/`: `workflow-plan`, the procedure for breaking a task into a graph,
+and `workflow-inspect`, the procedure for one inspection piece, both held (see the status below); and `workflow`, the
+command the principal calls from any chat (below).
 
 <!-- ENGINE-COMMANDS: start -->
 
@@ -63,8 +64,8 @@ The engine reads the home through one module, `core/engine/home.py`. Everything 
 - `engine.json`, credential-free, schema `praxis-engine-config-v2`: the interpreter with Burr (`python`), `d2`, the
   send guard (`send_guard`), the accounts (the words for each and the login identity that proves each), each route's
   settings (the Hermes profile and its sign-ins, the Claude profile folder), the Orca workspace, and further bounds
-  every brief carries. The template home has one with generic accounts and nothing else, so no agent can start until
-  you name your send guard. `WORKFLOWS.md` shows a full example.
+  every brief carries. The template home has one with generic accounts and routes and no send guard, so no agent can
+  start until you name your send guard. `WORKFLOWS.md` shows a full example.
 - `skills/workflow-plan/data/settings.json`: the planner's standing settings: the planning seat with its role and
   models, the permissions per provider and their scope (`not_for`), the allowance exception, and when the hash
   ledger is used. Each entry gives its source. The template home has an empty one.
@@ -97,11 +98,20 @@ comments. If the engine's process dies while work runs, `px job go my-job` picks
 running is waited for, and an agent whose fate cannot be told is not started again until the principal says
 `px job retry my-job PIECE`.
 
-In this release the installed planning seat refuses: `workflow-plan` is held, so it is not composed into the
-installation, and `px job plan` (with or without `--again`) is refused with `skill workflow-plan is not in the
-installation this engine runs from (<installation>), and <program>'s copy of it, if any, is not this installation's;
-nothing was started`. The route that works is a plan written by hand: `px job check`, `px job submit`, the
-principal's approval (`px job answer my-job v1 approve`), then `px job go`.
+`workflow-plan` stays held: no installation composes it into the doorways, and only the planning seat gets it. From
+an installation, `px job plan` binds the seat to that installation's own copy of the skill's source, each file
+checked against the installation's manifest; a home's private overlay for the skill, or anything that cannot be
+shown, refuses the plan before the seat starts. From a checkout the seat reads the skill where it is. A plan written
+by hand needs no seat: `px job check`, `px job submit`, the principal's approval (`px job answer my-job v1 approve`),
+then `px job go`.
+
+The principal can also start and steer a job from a chat: in any agent's own chat or in a group, `/workflow plan:
+<request>`, then `/workflow approve`, `/workflow send back <words>`, `/workflow stop` or `/workflow status`
+(`workflow:` works as well). The agent runs `px job take` and posts exactly what it prints. The command takes only
+the principal's own typed message from the agent's own record of the chat, once; a job answers only in the chat it
+was started in; ordinary talk is never read as an answer. A session in a terminal may start a plan there, but its
+answers stay the principal's own typed `px job answer`. How the Orca connection carries this, and the room doorway,
+are in `extensions/orca/README.md`.
 
 Each route runs only the models `engine.json` names for it (`routes.<route>.models`, as the programs name
 them); the engine assumes none. Replace `<model id>` in the plan below with one of them.
@@ -140,7 +150,7 @@ On a machine with the template home and no agent program, these were run as writ
 skills, the `job.*` tools and the three routes, each "NOT reachable". `check` refuses the plan with two problems, in
 words: the piece's model and the planner's model cannot run now, because the Hermes program is missing. `dry-run`
 says what would run (one stage, the piece `note`, about ten minutes) and that submitting would still be refused.
-`submit` and `show` refuse in the same words. Nothing can be submitted until a route can run: install its programs,
+`submit` refuses in the same words, so `show` then finds no job. Nothing can be submitted until a route can run: install its programs,
 name the send guard and the route's settings in `engine.json`, and run `px job catalogue --rebuild` again.
 
 ## Tests
@@ -159,16 +169,16 @@ PYTHON -I -B test_hermes_custody.py    # custody of what a Hermes agent's tools 
 ```
 
 Some of them read the process table, so they fail inside a sandbox that forbids it. The stand-in programs start
-with the `python3` on the `PATH`, which must be Python 3.10 or later; with an older one (macOS's own is 3.9) the
-stand-ins fail to start and three suites fail.
+with the `python3` on the `PATH`; any Python 3 from 3.9 on starts them, macOS's own among them.
 
 `PYTHON` is the interpreter with Burr. `PRAXIS_TEST_D2` names `d2` when it is not on the `PATH`.
 
 ## Status
 
 `workflow-plan` and `workflow-inspect` carry a `RELEASE-HOLD` file, so `px sync` leaves them out of the doorways.
-The engine and its commands work without them: a plan can be written by hand. Removing a marker is the owner's
-decision, apart from any change to the code.
+The engine and its commands work without them: a plan can be written by hand, and the planning seat gets
+`workflow-plan` from the installation as above. Removing a marker is the owner's decision, apart from any change to
+the code.
 
 <!-- ENGINE-COMMANDS: end -->
 

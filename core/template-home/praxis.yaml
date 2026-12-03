@@ -1,5 +1,5 @@
 # Where handles point on this machine. Skills, roles and loaders use handles only.
-# Replace every <...> before you rely on a handle. `px connect obsidian --vault PATH` sets `knowledge` for you.
+# px setup fills the <...> it asks about. Your notes folder, when you name one, becomes the `knowledge` handle.
 home: ~/Praxis
 
 # How the generated doorways name you (adapters/principal.py). Every key is optional; without them the doorways
@@ -23,7 +23,6 @@ install:
 
 handles:
   state: ~/Praxis/state
-  knowledge: "<your notes folder>"
   memory:
     root: ~/Praxis/memory
     workspace: ~/Praxis/memory/workspace.md

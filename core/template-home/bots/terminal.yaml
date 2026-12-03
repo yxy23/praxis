@@ -1,0 +1,8 @@
+# Terminal commands, core: `px sync` turns each entry into a command named after it, in any terminal: `alex` starts
+# this role. A route is a routing class from models.yaml, never a model name. A product's own map appears in this
+# folder only while that extension is connected (px connect).
+bots:
+  - role: coordinator
+    name: Alex
+    route: frontier
+    provider: anthropic

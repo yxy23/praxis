@@ -12,9 +12,14 @@
                                                        checkpoint; nothing starts
     px job replan ID PLAN.json                         a new version of a job's plan, shown to the principal again
     px job answer ID vN approve | vN send back WORDS | vN stop
+                                                       (--evidence FILE: only the room doorway, extensions/orca/room.py,
+                                                       which carries the principal's own message typed in a room they
+                                                       made; the file is the record of that message)
     px job go ID [--wait]                              start or go on with the work (in the background, unless --wait)
     px job stop ID [WORDS]                             the principal's stop: the planning seat, or the running work
     px job status [ID]                                 where a job stands (every job, without an ID)
+    px job waiting [--json]                            read only: every job waiting at a checkpoint for the principal's
+                                                       answer, with the version waiting
     px job retry ID NODE                               start again a piece whose agent was lost or could not be stopped
     px job retry ID planning                           close a planning attempt whose seat could not be stopped or
                                                        whose fate is unknown (stopped again first), on the principal's word
@@ -284,9 +289,18 @@ def plan(args: list) -> int:
         return say(f"the planning seat is already working on job {ref(run)} ({busy})", 1)
     task = plan_task(run, request, model, again)
     base = Path(task["records"]).parent
+    refused = None
+    if home.installation() is not None:  # the planning seat's own skill, bound inside this engine's installation
+        import routes
+        try:
+            routes.bind_planning(task)  # recorded in the task, so in attempt.json, launch.json and the brief
+        except routes.Refused as exc:
+            refused = exc
     (base / "attempt.json").write_text(json.dumps({"task": task, "started": time.time()}, indent=1, ensure_ascii=False))
     launcher = launch.real()[task["route"]]
     try:
+        if refused is not None:
+            raise refused
         launcher.start(task)
     except Exception as exc:  # noqa: BLE001
         # An exception is not proof that nothing started (the program may have admitted the seat before it
@@ -427,6 +441,11 @@ def finalize(run: Path, base: Path, task: dict, got: dict) -> None:
             except (Exception, SystemExit) as exc:  # noqa: BLE001 - load_plan says a bad plan with SystemExit
                 out.update(status="failed", error=f"its plan could not be checked and put at its checkpoint: {exc}")
         write(base / "ended.json", out)
+        if out["status"] not in ("submitted", "re-planned"):  # a plan not made is told once (with a notifier only)
+            import notice
+            notice.tell(run, f"planning-{base.name}", "planning",
+                        f"the plan was not made ({out['status']}): {out.get('error') or out.get('said') or 'no words'}. "
+                        f"Records: {base}.")
 
 
 def principal_stop(base: Path) -> dict | None:
@@ -604,12 +623,37 @@ def planning_state(run: Path) -> str:
 
 # ---- the verbs -------------------------------------------------------------------------------------------------
 def one_status(run: Path) -> str:
+    import notice
+    untold = notice.untold(run)
+    told = f" The room was not told of: {'; '.join(untold)}." if untold else ""  # a lost notice, visible
     planning = planning_words(run)
     if not (run / "state.json").is_file():
-        return planning or "nothing yet: no plan and no planning seat"
+        return (planning or "nothing yet: no plan and no planning seat") + told
     import driver, launch
     said = driver.Run(run, launch.REAL).status()
-    return said + (f" ({planning})" if planning_open(run) else "")
+    return said + (f" ({planning})" if planning_open(run) else "") + told
+
+
+def waiting(args: list) -> int:
+    """Read only: (job, version) for every job whose checkpoint waits for the principal's answer."""
+    import driver, launch
+    found = []
+    for run in sorted(p for p in home.jobs().glob("*") if p.is_dir()) if home.jobs().is_dir() else []:
+        if not ((run / "graph.json").is_file() and (run / "state.json").is_file()):
+            continue
+        r = driver.Run(run, launch.REAL)
+        saved = r.load()
+        if saved is None or saved["next"] is None or saved["state"]["sent_back"]:
+            continue
+        events = r.rec.events()
+        cur = r.current(events)
+        if cur is not None and not r.answered(cur, events):
+            found.append({"job": run.name, "version": cur["version"]})
+    if "--json" in args:
+        print(json.dumps({"waiting": found}, indent=1))
+    else:
+        print("\n".join(f"{x['job']} {x['version']}" for x in found) or "no job is waiting for your answer")
+    return 0
 
 
 def status(args: list) -> int:
@@ -890,7 +934,7 @@ def main(argv: list) -> int:
         return finish_plan(Path(args[0]), args[1])
     import plan as P
     verbs = {"plan": plan, "status": status, "go": go, "resume": go, "stop": stop, "answer": answer,
-             "submit": submit, "replan": replan, "show": show, "retry": retry, "unresolved": unresolved,
+             "submit": submit, "replan": replan, "show": show, "retry": retry, "unresolved": unresolved, "waiting": waiting,
              "check": lambda a: P.main(["check", *a]), "dry-run": lambda a: P.main(["dry-run", *a]),
              "catalogue": lambda a: P.main(["catalogue", *a])}
     if verb not in verbs:

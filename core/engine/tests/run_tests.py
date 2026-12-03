@@ -2469,7 +2469,7 @@ def s_r6_long_path():
         (OUT / "_archive").mkdir(parents=True, exist_ok=True)
         long_core.parent.rename(OUT / "_archive" / f"r6-long-path-{time.time_ns()}")
     long_core.mkdir(parents=True)
-    for f in ("graph.py", "driver.py", "launch.py", "picture.py", "routes.py", "home.py", "ledger.py"):
+    for f in ("graph.py", "driver.py", "launch.py", "picture.py", "routes.py", "home.py", "ledger.py", "notice.py"):
         shutil.copy2(CORE / f, long_core / f)
     (long_core.parent / "tools").mkdir()  # home.py finds praxis_home.py in ../tools, as core/engine finds core/tools
     shutil.copy2(CORE.parent / "tools/praxis_home.py", long_core.parent / "tools/praxis_home.py")

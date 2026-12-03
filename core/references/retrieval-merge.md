@@ -5,7 +5,8 @@ semantic search skills that supply two of the legs.
 
 The legs, all through `{tool:knowledge.search}`: **structural** (links, backlinks, hubs and shared concepts),
 **lexical** (keyword search, filename substring match or a shared-memory scan, depending on the calling skill) and
-**semantic** (similarity over the store's embeddings). Calling skills run all three and merge. Structural signal
+**semantic** (similarity over the store's embeddings). Calling skills run all three and merge, counting two paths as one
+note when their composed forms are equal (the rule in `core/tools/knowledge/TOOL.md`). Structural signal
 weighs higher, because the links are curated; lexical-only hits are surfaced separately.
 
 | Hit pattern | Confidence | Routing |

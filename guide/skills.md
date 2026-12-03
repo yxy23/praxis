@@ -46,7 +46,9 @@ a short name for it. Its overlay, lessons and records stay under the home's name
 ## One source
 
 Each skill is written once, in its source tree: `core/skills/`, `extensions/<name>/skills/`, or the home's
-`skills/`. The doorways link to that folder; they never hold a copy. An agent that improves a skill writes the
+`skills/`. The doorways never hold a copy. Without an installation they link to that folder; once you have
+installed, they link to the skill's folder in the composed installation (`<install root>/current/skills/<name>`),
+not to the editable source folder. An agent that improves a skill writes the
 lesson to `{memory:skills}/<skill>.md` or the rule to the overlay. A change to a public skill is written as a
 proposal with its exact text and reason, and applied by the maintainer after the principal agrees. See
 [safety](safety.md).
@@ -71,8 +73,8 @@ python3 core/tools/check_release.py . --home ~/Praxis
 
 It reports two kinds of finding in every text file:
 
-- patterns that are the same for everyone: email addresses, home folder paths, IP addresses, phone-like numbers and
-  Hangul text (addresses on `example.com` and documentation IP ranges are allowed);
+- patterns that are the same for everyone: email addresses, home folder paths, IP addresses and phone-like numbers
+  (addresses on `example.com` and documentation IP ranges are allowed);
 - every term in the home's terms file, `context/private-terms.txt` (the `private-terms` handle). One term per line,
   matched as a whole word and ignoring case; a line that starts with `=` matches exact case. Terms under `[fail]`
   fail the check. Terms under `[decide]` are reported for the principal to judge. Under `[allow]`, a line
@@ -84,7 +86,7 @@ release requires zero failures.
 
 ## The public skills
 
-`MANIFEST.md` lists every public skill with its purpose. In outline:
+Every public skill, by kind:
 
 - **Meetings and briefs:** `pre-meeting-brief`, `briefing`, `handoff`.
 - **Reading and research:** `reading`, `reading-resurface`, `capture`, `quick-capture`, `research-survey`,
@@ -92,8 +94,9 @@ release requires zero failures.
 - **Writing papers:** `proposal-write`, `draft-latex`, `convert`, `paper-iteration`, `paper-feedback`,
   `submission-audit`.
 - **Making things:** `visuals`, `images`, `animation`.
-- **Workflows:** `workflow-plan` and `workflow-inspect`, both held.
-- **About skills:** `skill-creation`, `skill-proposal-review`, `update-skill-knowledge`, `understudy-review`.
+- **Workflows:** `workflow`, the command the principal calls from a chat; `workflow-plan` and `workflow-inspect`,
+  both held.
+- **About skills:** `skill-creation`.
 - **With the notes connection:** `vault-graph`, `vault-semantic`.
 
 Procedures that only make sense for one person's office (the day's routines, an inbox, travel, a personal voice, a

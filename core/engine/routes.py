@@ -682,13 +682,18 @@ def installed_skill(name: str, program: str, mine: Path | None) -> str | None:
     return line
 
 
-def skill_lines(skills: list, program: str, own: dict) -> list[str]:
+def skill_lines(skills: list, program: str, own: dict, bound: dict | None = None) -> list[str]:
     """Where each skill really is for this program; a skill it cannot reach refuses the start. An engine that
     runs from an installation binds every skill of the installation to that installation's composed copy
-    (installed_skill); a skill of this home that the installation does not have refuses the start."""
+    (installed_skill); a skill of this home that the installation does not have refuses the start. The one
+    exception is `bound`: the engine's own planning attempt, bound to workflow-plan inside this installation
+    (bind_planning)."""
     lines, missing = [], []
     for s in skills:
         mine, public = own.get(s), public_skill(s)
+        if bound is not None and s == PLANNING_SKILL and INSTALLATION is not None:
+            lines.append(f"- {s}: {planning_line(bound, program, mine)}.")
+            continue
         if INSTALLATION is not None:
             line = installed_skill(s, program, mine)
             if line is None and (public is not None or mine is None or praxis_place(mine)):
@@ -729,6 +734,218 @@ def praxis_place(path) -> bool:
     return False
 
 
+# ---- the planning seat's skill --------------------------------------------------------------------------------
+# workflow-plan keeps its RELEASE-HOLD: an installation composes no copy of it, so a node that names it refuses
+# (skill_lines). The engine's own planning attempt is the one exception. job.py's `plan` (and its re-plan, --again)
+# hands its task to bind_planning in its own process before the start; the skill is then bound to its source inside
+# the installation this engine runs from, each file checked against that installation's manifest, and what was bound
+# is recorded in the task (attempt.json, launch.json) and in the brief. A task that was not bound in this process gets
+# nothing, whatever it names: a graph's node reaches start() through the driver, which never binds.
+PLANNING_SKILL = "workflow-plan"
+PLANNING_SOURCE = f"code/core/skills/{PLANNING_SKILL}"
+PLANNING_HOME = f"homeproc/skills/{PLANNING_SKILL}"
+PLANNING_SETTINGS = f"{PLANNING_HOME}/data/settings.json"   # home.settings_file() from an installation
+_BOUND: dict = {}   # id(task) -> (task, binding); only bind_planning adds to it
+
+
+def _read_file(fd: int) -> bytes:
+    """All an open file holds: the one place the binding reads a file's bytes."""
+    chunks = []
+    while chunk := os.read(fd, 1 << 16):
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _listing(fd: int) -> list:
+    """An open folder's names: the one place the binding lists a folder."""
+    return sorted(os.listdir(fd))
+
+
+class _Anchored:
+    """The binding's reads of this engine's installation, anchored to folders opened without following a link, from
+    the installation down; nothing is opened or looked at by a path of more than one name. Each object is looked at
+    under its open parent (lstat), opened under that same parent without following a link and without blocking, and
+    looked at again through its descriptor (fstat): it must be the same object (device and inode) and of the kind
+    expected, so what was checked is what is read. Each folder is opened once and kept open while the binding is made.
+    A folder's names count only when they account for every entry its own link count shows (APFS and HFS+ keep
+    entries + 2), which the filesystem keeps apart from the names a listing returns; otherwise the folder's inventory
+    cannot be established and the binding is refused. `unchanged`, last, looks at every name on every path again under
+    its open parent: each must still be the object that was read, or the binding is refused."""
+
+    def __init__(self, root: Path):
+        self.root, self.held, self.seen = root, {}, []   # held: folder -> (fd, stat); seen: (parent, name, id)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        for fd, _ in self.held.values():
+            os.close(fd)
+
+    def where(self, parent, name) -> Path:
+        return self.root if parent is None else self.root / parent / name
+
+    def _open(self, parent, name: str, folder: bool):
+        import stat
+        kind = stat.S_ISDIR if folder else stat.S_ISREG
+        where, at = self.where(parent, name), None if parent is None else self.held[parent][0]
+        before = os.lstat(self.root) if at is None else os.lstat(name, dir_fd=at)
+        if stat.S_ISLNK(before.st_mode):
+            raise ValueError(f"{where} is a link: a path through it can leave the installation")
+        if not kind(before.st_mode):
+            raise ValueError(f"{where} is not a {'folder' if folder else 'plain file'}")
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | (os.O_DIRECTORY if folder else 0)
+        fd = os.open(self.root, flags) if at is None else os.open(name, flags, dir_fd=at)
+        try:
+            now = os.fstat(fd)
+            if (now.st_dev, now.st_ino) != (before.st_dev, before.st_ino) or not kind(now.st_mode):
+                raise ValueError(f"{where} is not the object that was just looked at (changed as it was opened)")
+        except BaseException:
+            os.close(fd)
+            raise
+        self.seen.append((parent, name, (now.st_dev, now.st_ino)))
+        return fd, now
+
+    def folder(self, rel: str):
+        if rel not in self.held:
+            parent, _, name = rel.rpartition("/")
+            if rel:
+                self.folder(parent)
+            self.held[rel] = self._open(parent if rel else None, name, True)
+        return self.held[rel]
+
+    def read(self, rel: str) -> bytes:
+        """A file's bytes, whole: as many as its open descriptor says it holds."""
+        parent, _, name = self._path(rel).rpartition("/")
+        self.folder(parent)
+        fd, st = self._open(parent, name, False)
+        try:
+            data = _read_file(fd)
+        finally:
+            os.close(fd)
+        if len(data) != st.st_size:
+            raise ValueError(f"{self.where(parent, name)}: {len(data)} bytes read of the {st.st_size} it holds")
+        return data
+
+    def names(self, rel: str) -> list:
+        fd, st = self.folder(self._path(rel))
+        names = _listing(fd)
+        if st.st_nlink != len(names) + 2:
+            raise ValueError(f"{self.root / rel} lists {len(names)} entries and its link count shows {st.st_nlink - 2}: "
+                             "what it holds cannot be established")
+        return names
+
+    def unchanged(self) -> None:
+        for parent, name, seen in self.seen:
+            now = os.lstat(self.root) if parent is None else os.lstat(name, dir_fd=self.held[parent][0])
+            if (now.st_dev, now.st_ino) != seen:
+                raise ValueError(f"{self.where(parent, name)} is no longer the object that was read (it changed while "
+                                 "the skill was being bound)")
+
+    @staticmethod
+    def _path(rel: str) -> str:
+        parts = rel.split("/")
+        if not rel or rel.startswith("/") or any(p in ("", ".", "..") for p in parts):
+            raise ValueError(f"{rel} is not a path inside the installation")
+        return rel
+
+
+def bind_planning(task: dict) -> dict | None:
+    """For job.py's planning attempt only: bind workflow-plan for its task inside the installation this engine runs
+    from, record the binding in task["skill_binding"] and return it. None from a checkout, where the skill is found as
+    before. Refused, before anything starts, when any of it cannot be shown; see _bind."""
+    if INSTALLATION is None:
+        return None
+    try:
+        with _Anchored(INSTALLATION) as reader:
+            bound = _bind(task, reader)
+    except (OSError, ValueError) as exc:   # a JSON or UTF-8 error is a ValueError
+        raise Refused(f"skill {PLANNING_SKILL} cannot be bound for the planning seat inside the installation this engine "
+                      f"runs from ({INSTALLATION}): {exc}; nothing was started") from None
+    task["skill_binding"] = bound
+    _BOUND[id(task)] = (task, bound)
+    return bound
+
+
+def _bind(task: dict, reader: _Anchored) -> dict:
+    """The reads, through `reader`, in order: MANIFEST.json; the home's settings for the skill (pinned in homeproc/, as
+    home.settings_file() reads them); the home's folder for the skill, where anything but data/ is a private overlay,
+    refused because this binding does not compose it; each folder of the skill's source, which must hold exactly what
+    the manifest lists; each of its files (SKILL.md, the references, the marker). Every file must be in the manifest
+    with the same sha256, and every name on the way must still be what was read when the binding is accepted."""
+    import hashlib
+    sha = lambda data: hashlib.sha256(data).hexdigest()  # noqa: E731
+    if task.get("node") != "planning" or task.get("skills") != [PLANNING_SKILL]:
+        raise ValueError(f"only the engine's planning attempt, with {PLANNING_SKILL} as its one skill, is bound")
+    raw = reader.read("MANIFEST.json")
+    manifest = json.loads(raw.decode("utf-8"))
+    files = manifest.get("files") if isinstance(manifest, dict) else None
+    if not isinstance(files, dict) or manifest.get("id") != INSTALLATION.name:
+        raise ValueError("its MANIFEST.json is not this installation's list of files")
+
+    def checked(rel: str) -> bytes:
+        if rel not in files:
+            raise ValueError(f"{rel} is not in this installation's manifest")
+        data = reader.read(rel)
+        if sha(data) != files[rel]:
+            raise ValueError(f"{rel} is not as this installation's manifest lists it (changed since it was installed, "
+                             "or not read whole)")
+        return data
+
+    settings = checked(PLANNING_SETTINGS)
+    value = json.loads(settings.decode("utf-8"))
+    said = value.get("planning_seat") if isinstance(value, dict) else None
+    if not isinstance(said or {}, dict):
+        raise ValueError(f"{PLANNING_SETTINGS} is not a settings object with a planning_seat mapping")
+    said = said or {}
+    seat = said.get("role") or said.get("seat") or "planner"   # as job.py's plan_task names the seat
+    if task.get("seat") != seat:
+        raise ValueError(f"the planning seat this installation's settings name is {seat}, and this attempt is for "
+                         f"{task.get('seat')}")
+    overlay = {k[len(PLANNING_HOME) + 1:].split("/")[0] for k in files if k.startswith(PLANNING_HOME + "/")}
+    names = reader.names(PLANNING_HOME)
+    if "data" not in names:
+        raise ValueError(f"{PLANNING_HOME} does not show data/, where its settings were just read")
+    overlay = sorted((overlay | set(names)) - {"data"})
+    if overlay:
+        raise ValueError(f"the home has a private overlay for it in this installation ({', '.join(overlay)} in "
+                         f"{PLANNING_HOME}), which this binding does not compose; it is refused, not left out. The overlay "
+                         "reaches the seat once the skill is released and composed as any other")
+    source = {k[len(PLANNING_SOURCE) + 1:]: v for k, v in files.items() if k.startswith(PLANNING_SOURCE + "/")}
+    if "SKILL.md" not in source:
+        raise ValueError(f"this installation's manifest lists no {PLANNING_SOURCE}/SKILL.md")
+    folders = {""} | {"/".join(r.split("/")[:i]) for r in source for i in range(1, r.count("/") + 1)}
+    for f in sorted(folders):
+        listed = sorted({r[len(f) + 1 if f else 0:].split("/")[0] for r in source if not f or r.startswith(f + "/")})
+        where = f"{PLANNING_SOURCE}/{f}".rstrip("/")
+        held = reader.names(where)
+        if held != listed:
+            raise ValueError(f"{where} holds {held}, and this installation's manifest lists {listed}")
+    bound = {r: sha(checked(f"{PLANNING_SOURCE}/{r}")) for r in sorted(source)}
+    reader.unchanged()
+    return {"skill": PLANNING_SKILL, "installation": str(INSTALLATION), "installation_id": INSTALLATION.name,
+            "manifest_sha256": sha(raw), "folder": str(INSTALLATION / PLANNING_SOURCE), "files": bound,
+            "settings": {"path": str(INSTALLATION / PLANNING_SETTINGS), "sha256": sha(settings)}, "seat": seat}
+
+
+def planning_of(task: dict) -> dict | None:
+    """The binding bind_planning made for this very task object, in this process; None for any other task."""
+    got = _BOUND.get(id(task))
+    return got[1] if got is not None and got[0] is task and task.get("skill_binding") == got[1] else None
+
+
+def planning_line(bound: dict, program: str, mine) -> str:
+    files = ", ".join(f"{r} sha256 {h}" for r, h in sorted(bound["files"].items()))
+    line = (f"read {bound['folder']}/SKILL.md as a file and work from it, with its references in {bound['folder']}/references: "
+            f"the skill's source inside this installation ({bound['installation_id']}), checked against its manifest for "
+            f"this planning attempt ({files}). It is held from normal discovery; the engine binds it here for its own "
+            f"planning seat only. The home's settings for it are {bound['settings']['path']} (sha256 "
+            f"{bound['settings']['sha256']})")
+    if mine is not None:
+        line += f"; {program}'s own copy at {mine} is not this one: do not load it, or anything beside it, for this step"
+    return line
+
+
 def brief(task: dict, program: str, own_skills: dict, tag: str = "") -> str:
     work, role = task["work"], seat_file(task["seat"])
     seat = (f"Your seat is {task['seat']}. Read {role} and act as that seat." if role else
@@ -753,7 +970,7 @@ def brief(task: dict, program: str, own_skills: dict, tag: str = "") -> str:
         *([f"(Engine tag for this step, which binds it to this execution; ignore it: {tag})"] if tag else []),
         f"You are one step of a Praxis job for {H.principal_name()}. Work by yourself and finish this step.",
         seat, f"Purpose: {task['purpose']}{item}", f"Round: {task.get('round', 1)}",
-        "Skills:", *(skill_lines(task.get("skills") or [], program, own_skills) or ["- none"]),
+        "Skills:", *(skill_lines(task.get("skills") or [], program, own_skills, planning_of(task)) or ["- none"]),
         f"Tools the planner expects you to use: {tools}. That is an expectation, not a limit: use all the tools you "
         "have that help get the work done.",
         "Inputs (read-only copies):", *(inputs or ["- none"]),

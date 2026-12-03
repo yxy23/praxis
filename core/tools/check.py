@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check Praxis 5 files against the contracts. check.py PATH [PATH ...]   (a skill folder, a role folder, or a tree)
-Exit 0 when everything passes; otherwise list every problem and exit 1."""
+Exit 0 when everything passes; otherwise list every problem and exit 1.
+
+check.py --bundle FOLDER   a bundle (core/contracts/bundle.md), with no skip rule: every .md file in it, README.md
+included, is checked, whatever its name or the names on its path; the forbidden words (products, models, runners,
+machine paths, schedules) are matched without regard to case; and `about:` lifts the app and product rules only, never
+a model name, a runner, a schedule or a machine path. The home's apps are read from PRAXIS_HOME (or ~/Praxis),
+never from a file in the bundle."""
 import re, sys
 from pathlib import Path
 LIMITS = {"SKILL.md": 1200, "ROLE.md": 600, "LOADER.md": 300, "ENTRY.md": 400}
@@ -9,11 +15,13 @@ LANE_LIMIT = 300
 # (`check: apps: [...]` in the praxis.yaml of the folder checked, else of PRAXIS_HOME or ~/Praxis).
 GENERIC_APPS = ("Gmail", "Outlook", "Dropbox", "iCloud", "OneDrive", "Google Drive", "Slack", "Notion", "Obsidian",
                 "Zotero", "PowerPoint", "Keynote")
+BUNDLE = sys.argv[1:2] == ["--bundle"]
+MODELS = {"GPT", "Gemini", "Opus", "Sonnet", "Haiku", "Qwen"}   # in a bundle, never lifted by about:
 def home_apps(paths):
     import os
     sys.path.insert(0, str(Path(__file__).resolve().parent)); from praxis_home import parse_yaml
     env = os.environ.get("PRAXIS_HOME")
-    for c in [*(Path(p) for p in paths), *([Path(env).expanduser()] if env else []), Path.home() / "Praxis"]:
+    for c in [*([] if BUNDLE else (Path(p) for p in paths)), *([Path(env).expanduser()] if env else []), Path.home() / "Praxis"]:
         f = c if c.suffix in (".yaml", ".yml") else c / "praxis.yaml"
         if f.is_file():
             try: node = (parse_yaml(f.read_text(encoding="utf-8")) or {}).get("check") or {}
@@ -41,9 +49,15 @@ def check_file(p):
         if m.group(0) not in about and m.group(0) not in _named(p): out.append(f"line {t.count(chr(10), 0, m.start()) + 1}: '{m.group(0)}' is an app or service; name the tool interface, or list it under about:")
     own = p if p.name in ("ROLE.md", "SKILL.md") else next((q for q in (p.parent / "ROLE.md", p.parent.parent / "ROLE.md", p.parent / "SKILL.md", p.parent.parent / "SKILL.md") if q.is_file()), None)
     named = re.findall(r"[\w-]+", (re.search(r"(?m)^about:\s*\[(.*?)\]", own.read_text(errors="replace")) or [None, ""])[1]) if own else []
+    ft, top = t, re.match(r"---\n.*?\n---\n", t, re.S)
+    if BUNDLE and top and p == Path(sys.argv[2]).resolve() / "bundle.md":   # the extensions it needs are named there, and nowhere else
+        ft = re.sub(r"(?m)^(\s*extensions:\s*\[)([^\]\n]*)(\])", lambda x: x.group(1) + " " * len(x.group(2)) + x.group(3), t[:top.end()], count=1) + t[top.end():]
     for pat, what in FORBID:
-        for m in re.finditer(pat, t):
-            if m.group(0) in named: continue
+        for m in re.finditer(pat, ft, re.I if BUNDLE else 0):   # in a bundle, in any case: "claude", "CRON", "/users/"
+            if BUNDLE:
+                fold = m.group(0).casefold()
+                if fold in {x.casefold() for x in named} and what in ("a product used as a runner", "a product or model") and fold not in {x.casefold() for x in MODELS}: continue
+            elif m.group(0) in named: continue
             line = t.count("\n", 0, m.start()) + 1; out.append(f"line {line}: '{m.group(0)}' is {what}")
     if p.name == "SKILL.md":
         if fm is None: out.append("no frontmatter")
@@ -66,6 +80,13 @@ def targets(path):
     if path.is_file(): return [path]
     return sorted(q for q in path.rglob("*.md") if q.name in LIMITS or q.name == "PROCEDURE.md" or q.parent.name in ("lanes", "references"))
 bad = 0
+if BUNDLE:
+    top = Path(sys.argv[2]); files = sorted(top.rglob("*.md"))   # every .md, README.md included
+    for f in files:
+        probs = check_file(f)
+        if probs:
+            bad += 1; print(f"FAIL {f}"); [print("   ", x) for x in probs]
+    print("checked; files with problems:", bad); sys.exit(1 if bad else 0)
 for a in sys.argv[1:] or ["."]:
     for f in targets(a):
         if any(part in (".claude", ".agents", ".hermes") for part in f.parts): continue

@@ -3,6 +3,11 @@
 This page makes a home from the template, installs Praxis from your clone and your home, builds the doorways for
 Claude Code and Codex, checks everything, and runs one skill's tool. Every command was run, in this order, on a fresh copy of this repository and the template.
 
+`px setup`, run in the clone (`python3 adapters/praxis_cli.py setup`), does the rest of steps 1 to 4 in one command: it looks
+first and writes nothing until you say yes, copies the template only where there is no home yet, asks for your names,
+this computer's name and the folders it needs, commits the home, installs and syncs, then asks about each optional
+connection, each left off unless you say yes. The steps below are the same work by hand.
+
 You need Python 3.9 or later and git. No package is installed.
 
 ## 1. Get the repository and make your home
@@ -13,6 +18,10 @@ cd praxis-source
 cp -R core/template-home ~/Praxis
 alias px="python3 $PWD/adapters/praxis_cli.py"
 ```
+
+The template has no `state/primary`. On the machine that runs routines and the Hermes agents, make it with
+`touch ~/Praxis/state/primary` (`px setup` does this on a new home); a machine without it is a satellite (see the end
+of this page).
 
 The home must be at `~/Praxis`: the `praxis` command and the doorway builders look for it there. Keep the clone
 anywhere else, but not in a folder called `praxis` in your home folder: on a Mac, file names ignore case, so that
@@ -34,8 +43,8 @@ terms are found only in the template itself, and its `[allow]` lines count those
 
 Open these files and replace every `<...>`:
 
-- `~/Praxis/praxis.yaml`: your names under `principal:`, your notes folder under `knowledge:` (or let step 6 set
-  it), the folder for finished briefs under `out:`, and the path of this clone under `install: source:` and `ref:`.
+- `~/Praxis/praxis.yaml`: your names under `principal:`, the folder for finished briefs under `out:`, and the path
+  of this clone under `install: source:` and `ref:`. Step 6 adds your notes folder.
 - `~/Praxis/context/ENTRY.md`, `principal.md`, `north-star.md`, `rules.md`: who you are, what matters this year,
   your standing rules.
 - `~/Praxis/context/private-terms.txt`: your own names and the names of the people and places in your private
@@ -43,8 +52,8 @@ Open these files and replace every `<...>`:
   lines when you replace its terms.
 - `~/Praxis/models.yaml`: the model each routing class means on this machine.
 
-`~/Praxis/roles/coordinator/` is an example role, and `~/Praxis/bots/orca.yaml` an example bot map. Change the
-names or add roles as you need; `px check` tells you when a file breaks a contract.
+`~/Praxis/roles/coordinator/` is an example role, and `~/Praxis/bots/terminal.yaml` the map of terminal commands,
+with one example bot. Change the names or add roles as you need; `px check` tells you when a file breaks a contract.
 
 ## 4. Install, and build the doorways
 
@@ -53,8 +62,8 @@ never the live folders, so a change reaches them only when you install it. Your 
 of its own (keep it private). The builders write into the standard folders of Claude Code and Codex and into
 `~/.local/bin`. Make sure they exist.
 
-**Read the [known installer limits](#known-installer-limits) before running install or install --check. Both write
-files; under the conditions described below they can overwrite files outside the installation.**
+**Read the [known installer limits](#known-installer-limits) before running `px install` or `px install --check`.
+Both write files, and a change another program makes in the same files at the same moment can be lost.**
 
 ```sh
 git -C ~/Praxis init -b main && git -C ~/Praxis add -A && git -C ~/Praxis commit -m "my home"
@@ -76,17 +85,25 @@ checks without switching.
   and writes a short page for each context loader and short name;
 - writes `~/Praxis/CLAUDE.md` and `~/Praxis/AGENTS.md`, and one agent file per role in `~/Praxis/.claude/agents/`;
 - does the same at user level: links in `~/.claude/skills/` and `~/.agents/skills/`, role files in
-  `~/.claude/agents/`, and the entry files `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`;
-- writes one command per bot in `~/Praxis/bin/` and links it into `~/.local/bin/` (the example bot is `alex`);
-- on the primary machine, when Hermes is installed, creates or updates one Hermes profile per bot in
-  `bots/hermes.yaml` (the template's map is empty).
+  `~/.claude/agents/`, and the entry: Praxis's own `~/.claude/praxis-entry.md`, one marked line in
+  `~/.claude/CLAUDE.md` that imports it, and one marked block in `~/.codex/AGENTS.md`;
+- writes one command per bot of `bots/terminal.yaml` in `~/Praxis/bin/` and links it into `~/.local/bin/` (the
+  example bot is `alex`);
+- when Hermes is connected (`px connect hermes`, only on the primary machine and with Hermes installed), creates or
+  updates one Hermes profile per bot in `bots/hermes.yaml`; when Orca is connected (`px connect orca`), writes the
+  page of each Orca bot in `bots/orca.yaml`. The template connects neither.
 
 At user level it can remove obsolete doorway entries that Praxis owns: a skill doorway or agent file that Praxis made
-for a skill the installation no longer has or a role the home no longer has. A skill, agent file or command that is
-not Praxis's is kept where it is.
-An earlier `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md` that Praxis did not write is copied to a dated
-`praxis4-archive-<date>/` folder beside it, and then replaced. If you keep your own instructions in those files,
-copy them somewhere safe first.
+for a skill the installation no longer has or a role the home no longer has. An ordinary skill, agent file or command
+that is not Praxis's is kept where it is. Two kinds of entry that are not Praxis's can move, as part of the move from
+Praxis 4 ([from Praxis 4 to 5](from-4-to-5.md), step 3): an agent file in `~/.claude/agents/` named as one of your
+roles, and a command file in `~/.claude/commands/` named in your `praxis4-names` list or as one of your roles. `px
+sync` moves those into a dated `praxis4-archive-<date>/` folder beside them; before your home runs from an
+installation it moves user-level skill folders named in that list the same way. That folder is not a recovery copy.
+Your own text in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` is kept: Praxis adds only its marked line and
+block, and a whole file that an earlier Praxis wrote becomes that line or block alone. `entry:` in `praxis.yaml`
+changes this: `replace` writes the whole files, first copying an earlier one that Praxis did not write to a dated
+`praxis4-archive-<date>/` folder beside it; `skip` leaves them alone.
 
 ```sh
 px status
@@ -95,10 +112,9 @@ px status
 This counts the skills, loaders, roles and tools, says when the last sync ran, and names the current installation:
 since when, installed by whom, from which commits; whether any installed file or doorway differs from what was
 installed (the word DIFFERS, with the paths); whether the clone or your home has moved past it; and whether the
-launcher is as generated. Right after the quick start `px status` lists `AGENTS.md` and `CLAUDE.md` as changed,
-because `px sync` writes them into your home after your home commit; they leave the list once committed and
-installed. "installed by <name> (as <account>)" records the name you gave and your system account; "(as ?)" only
-means the shell had no `USER` set.
+launcher is as generated. The template's `.gitignore` keeps what `px sync` generates in your home (`CLAUDE.md`,
+`AGENTS.md`, `.claude/`, `.agents/`, `bin/`) and `state/` out of your home's commits. "installed by <name> (as
+<account>)" records the name you gave and your system account; "(as ?)" only means the shell had no `USER` set.
 
 To take a change in (a new commit of the clone, or a change you committed in your home), run `px install --by <your
 name>` again; the earlier installation is kept. If the new one does not serve, go back in one step:
@@ -132,26 +148,19 @@ incomplete.
 
 ### Known installer limits
 
-Known installer limits in 5.0.0. Both `px install` and `px install --check` create and write a temporary build
-directory under the installation root. This version derives part of its record of the build's contents from a later
-inventory, rather than retaining the expected contents from every write. Files added or changed by another process
-before that inventory can therefore be accepted into an installation, or removed when the build is discarded,
-including after a successful check or a validation failure. A successful manifest check does not distinguish those
-contents from what the build was intended to produce.
+Known installer limits in 5.1.0. Both `px install` and `px install --check` create and write a build folder under
+the installation root; `--check` builds files too, so it is not a read-only command. The build records each file and
+folder as it writes it and never writes through a link. An entry of the build folder that is not exactly what the
+build wrote keeps the build folder, named, and nothing is switched. The two limits stated with 5.0.0, a record taken
+from a later inventory and writes that follow a link, are lifted.
 
-Some composition writes also follow a symbolic link placed at a build-file name. This can overwrite a file outside the
-build directory, even when the command subsequently refuses and never switches the active installation. `--check`
-builds files too; it is not a read-only operation.
-
-The reproduced failures involved another writer changing the in-progress build directory. Keep that directory private
-to the build and prevent other processes from changing it while the command runs. The install lock serializes
-cooperating install and rollback commands; it does not exclude editors, synchronizers or other programs. Running as
-one person is not evidence that there is no other writer.
-
-Some replacements and removals have a further interval between checking a file and renaming or unlinking it. Those
-checks are not atomic conditional operations: a concurrent change during that interval is not guaranteed to be
-preserved. This limitation also applies to affected destinations outside the build directory. A correction to the
-build's record and writes is in progress; it is not included or cleared in this release.
+What is left: a change another program makes after a step's last look and before its own rename, unlink or removal
+of a folder is not caught, in the build folder or in the doorway folders the install changes; nor is a change made and
+undone between two looks, or an empty folder of yours with exactly the mode asked put in place of one the build has
+just created. The install lock orders install and rollback commands only; it does not stop editors, synchronizers or
+other programs, and running as one person is not evidence that there is no other writer. Keep the installation root
+to yourself while `px install` or `px install --check` runs. Once placed, an installation is compared with its
+manifest by its files' bytes only. The full statement is in `core/contracts/install.md`.
 
 ## 5. Start a role
 
@@ -178,12 +187,14 @@ tool on the `PATH`. The settings are in
 mkdir -p ~/Notes
 printf '# First note\n\nSee [[Second note]].\n' > ~/Notes/"First note.md"
 printf '# Second note\n' > ~/Notes/"Second note.md"
-px connect obsidian --vault ~/Notes
+px connect obsidian --vault ~/Notes --by <your name>
 python3 extensions/obsidian/connector.py links "First note"
 ```
 
-`px connect obsidian` records the folder as the `knowledge` handle in `praxis.yaml`, adds the `knowledge.*` tools to
-`tools.yaml`, and builds a small index in `~/Praxis/state/knowledge-index/`. It never writes into the notes folder.
+`px connect obsidian` records the folder as the `knowledge` handle in `praxis.yaml` and adds the `knowledge.*` tools
+to `tools.yaml`, commits those two files in your home, and installs and syncs again (so it asks who installs,
+`--by`). The connector builds its small index in `~/Praxis/state/knowledge-index/` at the first question. It never
+writes into the notes folder.
 The last command lists the note's outgoing links and backlinks; `--json` gives the same as JSON.
 
 ## 7. Write your first private skill
@@ -193,7 +204,8 @@ px new-skill my-first-skill --private
 ```
 
 This writes `~/Praxis/skills/my-first-skill/SKILL.md` from the contract's outline. Fill it in, add its name to a
-role in `roles/registry.yaml` and that role's `ROLE.md`, and run `px sync`. See [skills](skills.md).
+role in `roles/registry.yaml` and that role's `ROLE.md`, commit those changes in your home, run `px install --by
+<your name>`, and then run `px sync`. See [skills](skills.md).
 
 ## 8. The workflow engine (optional)
 
@@ -210,6 +222,7 @@ plan to check.
 
 ## A second machine
 
-Clone the repository and copy your home (through your own private git repository, for example). Leave out
-`state/primary`: a machine without it is a satellite, and its entry files say so. Routines and the Hermes agents run
+Clone the repository and copy your home (through your own private git repository, for example; the template's
+`.gitignore` keeps `state/` out of it). Do not make `state/primary` there: a machine without it is a satellite, and
+its entry files say so. Routines and the Hermes agents run
 only on the primary machine.

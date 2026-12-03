@@ -18,6 +18,8 @@ condition; loops go back with a round limit. The plan says what it could not sat
 The checker (`px job check`) refuses a plan that the engine could not run as written and says how to fix each
 problem; `px job dry-run` says what runs first, in parallel and after, the time estimate, and how often each piece can
 run at most. A plan is made by a planning seat (`px job plan`), by hand, or by any role following `workflow-plan`.
+That skill stays held: an installed engine binds the planning seat to the installation's copy of its source, each file
+checked against the installation's manifest, and refuses before the seat starts when that cannot be shown.
 
 ## One checkpoint
 
@@ -75,6 +77,15 @@ Before a Hermes run starts, the sign-in that would serve it is bound to the plan
 whose record attests another model or account than the plan's, or no account, has failed. Launches, stops and
 attestations are kept in the piece's records folder, beside its work folder and never in it.
 
+A product's chat bot or group room is not a route: the engine cannot attest its model or account or stop it, so no piece
+runs there. A checkpoint is answered only by the principal: by their own `px job answer`, or by their own message
+calling the workflow command to a bot, in a group or in the bot's own chat (`px job take`, `extensions/orca/room.py`),
+proved from the record of the session running the command, that session tied to the chat by the app's own record,
+and carried only for a job started in that bot and chat, which records that
+message (chat, message, the time it was delivered, their words) as the answer's evidence. A notice, mail, another
+bot's post or an automation's post is never an answer, and in a terminal session an answer stays the principal's own
+typed command.
+
 ## Acceptance and endings
 
 Only an inspection's verdict decides acceptance. An inspection is a node another node names in `inspected_by`, or a
@@ -115,7 +126,7 @@ until its end is shown. The apply procedure uses it as its gate.
 ## Records
 
 A job is a folder under `{state}/jobs/<job id>/` in the home: the graph and the catalogue it was checked against,
-`state.json` (the resume point), `checkpoints/`, `decisions/`, `results/`, `work/<node>/<key>/attempt-<n>/` (the
+`state.json` (the resume point), `checkpoints/`, `decisions/`, `notices/` (only with a notifier), `results/`, `work/<node>/<key>/attempt-<n>/` (the
 agent's `work/` and the engine's `engine/` records), replaced plans, `delivery.md` at the end, and the record:
 `record.jsonl`, or, when the plan sets `"ledger": "on"`, a hash ledger in `trace/` (`core/engine/ledger.py`, verified
 by `core/engine/check.py`). The ledger is optional, for serious research runs only.
@@ -128,8 +139,8 @@ reads it:
 
 - `engine.json` (schema `praxis-engine-config-v2`, credential-free): the engine's interpreter, `d2`, the send guard,
   the accounts with the words for each and the login identity that proves each, the route settings (Hermes profile
-  and sign-ins, the Claude profile folder), the Orca workspace, further bounds for every brief, and any folders of
-  earlier runs and graphs the catalogue should count.
+  and sign-ins, the Claude profile folder), the Orca workspace, further bounds for every brief, any folders of
+  earlier runs and graphs the catalogue should count, and the notifier (a command, optional).
 - the planner's standing settings, in the `workflow-plan` skill's data folder (`{skill:data}/settings.json`): the
   planning seat and its models, permissions with their scope (`not_for`), the allowance exception, the ledger rule.
 - `praxis.yaml`: the state handle, the principal's name for briefs, and `skill_names` for the home's own names of
@@ -139,7 +150,8 @@ reads it:
 
 ## What the engine never does
 
-It sends nothing; it answers no checkpoint; it starts no piece before the principal's approval; it relaunches no agent whose fate
+It sends nothing, except that it hands a notice (a checkpoint shown, a run ended, a plan not made) to the notifier the
+home names, which tells only the chat the job came from; it answers no checkpoint; it starts no piece before the principal's approval; it relaunches no agent whose fate
 is unknown without their word; it signals no process that is not the one it recorded at spawn or one that carries the
 custody mark it gave that execution's agent (a process that is merely in the work folder is named and left alone); it
 copies no material, used or not, before every material has been checked against the files no agent may open; and it

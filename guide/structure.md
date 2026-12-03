@@ -4,17 +4,19 @@
 
 ```text
 core/
-  contracts/        context, memory, skill, tool, role, bots, routine, engine
+  contracts/        context, memory, skill, tool, role, bots, routine, engine, install, bundle
   skills/           public skills, one folder each; meta/ holds skills about skills
   references/       material several skills share, cited as {ref:<name>}
-  tools/            shared tool interfaces (<domain>/TOOL.md), check.py, check_release.py, praxis_home.py
+  tools/            shared tool interfaces (<domain>/TOOL.md), check.py, check_release.py, check_bundle.py,
+                    versions.py, praxis_home.py
   context/loaders/  public context loaders (paper, project)
   engine/           the workflow engine and its tests (see workflows.md)
   template-home/    a generic home to copy
 adapters/           the praxis command (praxis_cli.py) and the doorway builders
 extensions/
-  hermes/           build.py: one Hermes profile per bot
-  obsidian/         connector.py, its tests, and the two skills that need it
+  hermes/           build.py: one Hermes profile per bot; connect.py
+  obsidian/         connector.py and the two skills that need it; connect.py
+  orca/             build.py: each Orca bot's page; connect.py; room.py: the room doorway and the workflow command
 tests/              tests of the whole tree
 ```
 
@@ -32,7 +34,7 @@ Every Markdown file a contract governs must pass `core/tools/check.py`. The rele
   context/          ENTRY.md, principal.md, north-star.md, rules.md, voice/, loaders/, private-terms.txt
   memory/           workspace.md, decisions/, roles/, people/, skills/, domains/, shared/, archive/, ledgers/
   roles/            registry.yaml and one folder per role (ROLE.md, optional PROCEDURE.md and persona.md)
-  bots/             one map per product: orca.yaml, hermes.yaml
+  bots/             terminal.yaml (the terminal commands), and one map per connected product: hermes.yaml, orca.yaml
   skills/           private overlays (<name>/rules.private.md, <name>/data/) and private skills; the planner's
                     standing settings are in workflow-plan/data/settings.json
   tools/            private implementations of the shared tool interfaces
@@ -65,7 +67,7 @@ install:                   # where px install builds the installations, and the 
   source: "<where you cloned Praxis>"
 handles:
   state: ~/Praxis/state
-  knowledge: "<your notes folder>"
+  knowledge: "<your notes folder>"    # written by px connect obsidian
   memory: {root: ..., workspace: ..., role: ..., skills: ..., people: ..., decisions: ...}
   context: {root: ..., principal: ..., north-star: ..., rules: ..., voice: ..., private-terms: ...}
   out: {briefings: ...}
@@ -89,20 +91,25 @@ python3 core/tools/praxis_home.py memory:workspace context:rules
 
 `adapters/praxis_cli.py`, called `px` here:
 
+- `px setup`: set Praxis up on this computer in one command (see [getting started](getting-started.md)).
+- `px --version`: this code's version, its commit, and whether that commit is a release.
 - `px check`: the contract check on this repository and on the home, and the release check.
 - `px install --by NAME`: build an installation from the tip of the clone's `main` and the home's last commit,
   check it, and switch to it in one step; `--check` builds and checks without switching. See
   [getting started](getting-started.md).
 - `px rollback --by NAME`: switch back to the previous installation, one step back each time it is asked.
 - `px sync`: check, then rebuild every doorway. Safe to run any number of times.
-- `px status`: how many skills, loaders, roles and tools exist, when the last sync ran, and which installation is
-  current, with any difference from what was installed.
+- `px status`: the version, how many skills, loaders, roles and tools exist, when the last sync ran, which
+  connections are on, and which installation is current, with any difference from what was installed.
 - `px new-skill NAME [--private]`: start a skill from the contract's outline.
-- `px connect obsidian --vault PATH | --off`: switch the notes connection on or off.
+- `px connect obsidian|hermes|orca ... --by NAME` and `px disconnect NAME --by NAME`: switch a connection on or
+  off, writing and removing only its own files, then commit them in the home, install and sync.
+- `px bundle add|update|remove|list|check`: bundles (`core/contracts/bundle.md`).
 - `px ask ROLE --ask BRIEF`: run a role once on a brief and print its answer (needs the role's command from
   `px sync` and the agent program it starts).
-- `px job ...`: the workflow engine (plan, check, submit, answer, go, stop, status); see [workflows](workflows.md).
-  It runs with the interpreter the home's `engine.json` names, which needs Burr.
+- `px job ...`: the workflow engine (plan, check, submit, answer, go, stop, status, and `take`, the workflow command
+  in a chat); see [workflows](workflows.md). It runs with the interpreter the home's `engine.json` names, which needs
+  Burr.
 - `px routine ...`: the routine records; see [concepts](concepts.md). The routine records tool is not part of this
   repository.
 

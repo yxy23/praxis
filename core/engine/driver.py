@@ -69,6 +69,7 @@ from burr.core.action import Condition, action  # noqa: E402
 import graph as G  # noqa: E402
 import home  # noqa: E402
 import launch  # noqa: E402
+import notice  # noqa: E402
 import picture  # noqa: E402
 
 KEYS = ["results", "runs", "groups", "loops", "last", "halt", "outcome", "answered", "sent_back", "ran_out"]
@@ -293,6 +294,10 @@ class Run:
         self.rec.log("checkpoint", "decomposition", "waiting", version=version, graph_sha256=sha(self.graph),
                      page=str(page.relative_to(self.dir)), shown_sha256=ledger._sha256_file(folder / "shown.json"),
                      will_reuse=will["keep"], will_run=will["run"], then_maybe=will["then_maybe"])
+        unmet = [str(u) for u in self.graph.get("unmet") or []]
+        notice.tell(self.dir, f"checkpoint-{version}", "checkpoint",
+                    f"plan {version} is waiting for your answer: {len(self.graph.get('nodes') or [])} pieces; unmet: "
+                    f"{'; '.join(unmet) or 'none'}. Page: {page}.")
 
     def answered(self, cur: dict, events: list) -> str:
         """The principal's recorded word on the showing `cur` (approve, send_back or stop), or "" while it is still waiting."""
@@ -357,6 +362,8 @@ class Run:
             d = {}
         word, version, named = WORDS.get(str(d.get("decision", "")).strip().lower()), d.get("version"), d.get("sha256")
         comments = str(d.get("comments", ""))
+        # An answer carried by the room doorway names its evidence (the principal's own message); a typed one has none
+        came = {"via": "room", "evidence": d["evidence"]} if isinstance(d.get("evidence"), dict) else {}
         digest = hashlib.sha256(raw).hexdigest()
         if not any(i > cur["at"] and e["kind"] == "decision" and e["contract"].get("answer_sha256") == digest
                    for i, e in enumerate(events)):  # a kill after recording it must not record it twice
@@ -370,13 +377,13 @@ class Run:
                                          "send back or stop", cur["version"])
             self.rec.log("decision", "decomposition", word, body=f"Decision: {word}\n{comments}".strip(),
                          decision=f"Decision: {word}\n", version=cur["version"], shown_sha256=cur["shown_sha256"],
-                         answer_sha256=digest, comments=comments)
+                         answer_sha256=digest, comments=comments, **came)
         self.file_decision(path, f"{cur['version']}-{word}")
         if word == "approve":
             return "approved"
         return self.apply_answer(word, cur, self.rec.events())
 
-    def answer(self, version: str, word: str, comments: str = "") -> str:
+    def answer(self, version: str, word: str, comments: str = "", evidence: dict | None = None) -> str:
         """The principal's answer through any doorway: the version label and a word. The hash stays underneath. It is taken only
         for the version recorded as shown and still waiting; any other answer is refused and moved aside at once.
         Once the run has ended or been stopped, approve and send back are refused with the reason (a stop of the principal's that
@@ -392,7 +399,8 @@ class Run:
             outcome = saved["state"]["outcome"]
             if kind == "stop":
                 return said_stop or self.apply_stop()
-            text = json.dumps({"version": version, "decision": word, "comments": comments})
+            text = json.dumps({"version": version, "decision": word, "comments": comments,
+                               **({"evidence": evidence} if evidence else {})})
             ledger._atomic_write(self.dir / "decision.refused.json", text)
             why = (f"you stopped this run ({outcome}), so there is nothing left to approve or send back"
                    if principal_stop(outcome) else
@@ -408,7 +416,8 @@ class Run:
                "nothing is waiting for an answer" if self.answered(cur, events) else
                f"the answer names {version}, but the version waiting is {cur['version']}"
                if version != cur["version"] else "")
-        text = json.dumps({"version": version, "decision": word, "comments": comments})
+        text = json.dumps({"version": version, "decision": word, "comments": comments,
+                           **({"evidence": evidence} if evidence else {})})
         if why:
             ledger._atomic_write(self.dir / "decision.refused.json", text)
             return self.refuse(self.dir / "decision.refused.json", why, cur["version"] if cur else "")
@@ -417,7 +426,7 @@ class Run:
         return f"approved {version}; the work starts at the next go" if out == "approved" else out
 
     # ---- the principal's stop, during the run or at any time -------------------------------------------------------------
-    def answer_if_waiting(self, version: str, word: str, comments: str = "") -> str:
+    def answer_if_waiting(self, version: str, word: str, comments: str = "", evidence: dict | None = None) -> str:
         """`answer RUN vN stop` while a version waits is the principal's answer to that version (answer()); "" when
         nothing waits for an answer (approved, running, sent back, re-planned, ended), and the caller then treats it
         as `driver.py stop RUN`. Before any checkpoint has been shown it is refused as before."""
@@ -425,13 +434,13 @@ class Run:
             return f"refused: {problem}"
         saved = self.load()
         if saved is None:
-            return self.answer(version, word, comments)
+            return self.answer(version, word, comments, evidence)
         if saved["next"] is None:
             return ""
         events = self.rec.events()
         cur = self.current(events)
         if cur is not None and not self.answered(cur, events) and not saved["state"]["sent_back"]:
-            return self.answer(version, word, comments)
+            return self.answer(version, word, comments, evidence)
         return ""
 
     def stop_requested(self) -> bool:
@@ -1361,14 +1370,14 @@ STOP_SETTLE = float(os.environ.get("PRAXIS_STOP_SETTLE", "120"))  # seconds the 
 # to apply or refuse it (the tests shorten it through PRAXIS_STOP_SETTLE)
 
 
-def answer_stop(run_dir: Path, launchers: dict, version: str, word: str, comments: str) -> str:
+def answer_stop(run_dir: Path, launchers: dict, version: str, word: str, comments: str, evidence: dict | None = None) -> str:
     """The principal's stop through the answer form (`answer RUN vN stop`). While a version waits for the principal's answer it is
     the principal's answer to that version, as before (stopped at the checkpoint; another version named is refused). At any
     other moment (after the principal approved, during a go, after a send back or a re-plan, after the end) it is the principal's stop of the
     run and does exactly what `driver.py stop RUN` does, with the same replies: never refused as already answered,
     and never "busy" with nothing written down."""
     r = Run(Path(run_dir).resolve(), launchers)
-    out = r.locked(r.answer_if_waiting, version, word, comments)
+    out = r.locked(r.answer_if_waiting, version, word, comments, evidence)
     applied = "\nthen your stop, given while this command ran: "
     if out.startswith(applied):  # a stop of the principal's was already waiting, and the lock's holder (this) applied it
         return out[len(applied):]
@@ -1426,6 +1435,18 @@ def main(argv: list[str]) -> int:
     if sys.flags.optimize or not sys.flags.isolated or not sys.dont_write_bytecode:
         sys.exit("run with the engine's interpreter as -I -B, unoptimized")
     args = [a for a in argv if a != "--stand-in"]
+    evidence = None
+    if "--evidence" in args:  # answer only: the room doorway's record of the principal's own message (a JSON object)
+        i = len(args) - 2  # always the last two words, after the principal's own (which may hold anything)
+        if args[0] != "answer" or args[i] != "--evidence":
+            sys.exit("--evidence FILE goes with answer only, as its last two words")
+        try:
+            evidence = json.loads(Path(args[i + 1]).read_bytes())
+        except (OSError, ValueError) as exc:
+            sys.exit(f"the evidence cannot be read whole: {exc}")
+        if not isinstance(evidence, dict) or not evidence:
+            sys.exit("the evidence is not a JSON object")
+        del args[i:i + 2]
     run = Path(args[1])
     if "--stand-in" in argv:
         launchers = launch.stand_ins(run / "standin.json")
@@ -1436,6 +1457,7 @@ def main(argv: list[str]) -> int:
             launchers = launch.REAL  # a core copy without routes.py: a graph is refused before anything runs
     if args[0] == "stop":
         print(stop(run, launchers, " ".join(args[2:])))
+        told_end(run)
         return 0
     r = Run(run, launchers)
     if args[0] == "status":
@@ -1454,17 +1476,37 @@ def main(argv: list[str]) -> int:
     elif args[0] == "answer":
         word = " ".join(args[3:5]) if args[3:5] == ["send", "back"] else args[3]
         comments = " ".join(args[5:] if args[3:5] == ["send", "back"] else args[4:])
-        if WORDS.get(str(word).strip().lower()) == "stop":
-            out = answer_stop(run, launchers, args[2], word, comments)
+        if WORDS.get(str(word).strip().lower()) == "stop" and evidence is not None:
+            # A stop from a room (the doorway's evidence) answers only a version still waiting, decided under the run's
+            # lock; it never becomes a stop of running work, which stays the principal's typed command.
+            out = r.locked(r.answer_if_waiting, args[2], word, comments, evidence) or (
+                f"refused: {args[2]} is not waiting for an answer, so a stop from a room does nothing; a stop of the "
+                f"running work is typed: {home.COMMAND} stop {home.job_ref(run.resolve())}")
+        elif WORDS.get(str(word).strip().lower()) == "stop":
+            out = answer_stop(run, launchers, args[2], word, comments, evidence)
         else:
-            out = r.locked(r.answer, args[2], word, comments)
+            out = r.locked(r.answer, args[2], word, comments, evidence)
     elif args[0] == "retry":
         out = r.locked(r.retry, args[2])
     else:
         sys.exit("commands: go RUN, answer RUN VERSION WORD [COMMENTS], stop RUN, replan RUN NEW_GRAPH, retry RUN NODE, "
                  "status RUN")
     print(out)
+    told_end(run)
     return 0
+
+
+def told_end(run: Path) -> None:
+    """After any command: a run that has ended is told once (notice.tell: only when the home names a notifier)."""
+    try:
+        saved = json.loads((run / "state.json").read_text()) if (run / "state.json").is_file() else None
+    except (OSError, ValueError):
+        return
+    if saved is None or saved.get("next") is not None or not (saved.get("state") or {}).get("outcome"):
+        return
+    where = (f"Delivery: {(run / 'delivery.md').resolve()}" if (run / "delivery.md").is_file()
+             else f"Records: {run.resolve()}")
+    notice.tell(run.resolve(), "end", "end", f"{saved['state']['outcome']}. {where}.")
 
 
 if __name__ == "__main__":

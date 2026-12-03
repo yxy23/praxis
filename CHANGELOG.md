@@ -1,51 +1,64 @@
-# Changelog
+# Change list
 
-## 5.0, 27 November 2026
+What changed in each release of Praxis, newest first. The number of this copy is in `VERSION`; how numbers are chosen
+and how a release is made is in `RELEASING.md`. Releases before 5.0.0 are listed in the public repository.
 
-A new structure: a public core, a private home and generated doorways.
+## 5.1.0, 3 December 2026
 
-- Contracts for context, memory, skills, tools, roles, bots, routines and the engine, with a checker
-  (`core/tools/check.py`) that enforces what a program can check.
-- Public skills rewritten to the skill contract: procedure only, with handles for places, tool interfaces for
-  programs and routing classes for models. Personal instances moved to private overlays, and procedures that only
-  make sense for one person's office stay in that person's home as private skills.
-- A private home, with a generic template in `core/template-home/`.
-- The `praxis` command (`adapters/praxis_cli.py`): check, install, rollback, sync, status, new skills, connections,
-  jobs.
-- The installation: `px install` builds one installed copy from a commit of the clone and a commit of the home,
-  checks it, and switches the agents to it in one step; `px rollback` goes one step back; `px status` names any
-  difference from what was installed.
-- Doorways generated for Claude Code and Codex, terminal commands per bot, and Hermes profiles.
-- The Obsidian connector: a folder of Markdown notes as a knowledge graph.
-- A release check (`core/tools/check_release.py`) for personal information, with terms kept only in the home.
-- The workflow engine in `core/engine/`: a job is a graph of agents, shown to the principal once and run only after
-  approval, on three routes (a Hermes agent, Claude Code or Codex in an Orca terminal), with each agent's model and
-  account read from the program's own record and acceptance decided only by an inspection. Its commands are
-  `px job`; its two skills, `workflow-plan` and `workflow-inspect`, are held. It needs Burr.
+- `px job plan` works from an installation: the planning step takes its skill from the installed copy instead of
+  refusing to start. (pull request 12)
+- The installer records every file as it writes it and never writes through a link, so another program working in the
+  build folder can no longer slip files into an installation or have them written elsewhere: the two installer limits
+  stated with 5.0.0 are lifted, and what is left is said in the README's known limits. (pull request 11)
+- The core no longer assumes Hermes, Orca or Obsidian: `px connect` and `px disconnect` switch each one on or off,
+  writing and removing only its own files. (pull request 14)
+- `px sync` keeps your own text in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`: it adds one marked line or block
+  that brings in Praxis's entry, instead of replacing the files (`entry: replace` in `praxis.yaml` still replaces
+  them). (pull request 14)
+- `px setup` sets Praxis up on a computer in one command: the core first, then each optional connection asked about,
+  each left off unless you say yes; and Orca can be connected, writing each bot's page only where it may. (pull
+  request 15)
+- Notes whose names hold accented or non-Latin letters are found, matched and left out alike, whichever of the two
+  Unicode forms the disk stores them in. (pull request 16)
+- A workflow can run from a room you made: the plan, each checkpoint and the end of the job appear there, and your own
+  message there answers a checkpoint. (pull request 17)
+- Bundles: `px bundle add`, `update`, `remove`, `list` and `check` add a body of work (skills, loaders, references) to
+  your home from the tree or from a folder of your own, checked before anything changes. (pull request 13)
+- You can start and steer a workflow from any agent's chat, alone or in a group, with `/workflow plan:`, `approve`,
+  `send back`, `stop` and `status`: the agent carries only your own typed message, once, and a job answers only in the
+  chat it was started in. (pull request 18)
+- A bot you have made in Orca but not set up yet no longer stops `px sync`, `px connect` or `px install`: it is listed
+  for you to set up, and nothing is written to it. (pull request 20)
+- Every copy says its version: `px --version`, `px status` and each installation's record give the number, the
+  commit, and whether that commit is a release; a copy that is not a release says so. (pull request 21)
+- A manual for Praxis: `px manual build` and `px manual check` make it from the written chapters and from the skills,
+  commands, tools, roles and routines themselves, and the check refuses a chapter that names a `px` command or verb
+  the code does not answer; every install builds this home's own, `px sync` puts it where the home says, never over a
+  page the owner edited (a page is the manual's only when its bytes are an installation's recorded ones), and
+  `px status` says whether the page placed is that installation's. What the manual cannot read (a folder it cannot
+  list, a link, a file that is not plain or not UTF-8) fails the build, the check and the release check with its
+  reason. A manual the tool cannot build does not stop an install (the install goes on without it and says why); a
+  fault writing it stops the install before anything switches. (pull request 22)
+- The README, the guide, the template home and the licence are kept in the source and published from it, and the
+  README and the guide now say what this release does (the template is the one `px setup` copies).
 
-The Praxis 4.5 runner, its graph engine and its installer scripts are not part of 5.0. See
-[from Praxis 4 to 5](guide/from-4-to-5.md).
+## 5.0.0, 28 November 2026
 
-`experiments/ingolstadt/` and `papers/icis-2026/` are the Ingolstadt experiment's evidence record and its paper
-supplement, made with release 4.5 and kept here unchanged; they describe 4.5, not 5.0.
+The first release of the new structure: a public core, a private home, and doorways generated from the home.
 
-Known installer limits in 5.0.0. Both `px install` and `px install --check` create and write a temporary build
-directory under the installation root. This version derives part of its record of the build's contents from a later
-inventory, rather than retaining the expected contents from every write. Files added or changed by another process
-before that inventory can therefore be accepted into an installation, or removed when the build is discarded,
-including after a successful check or a validation failure. A successful manifest check does not distinguish those
-contents from what the build was intended to produce.
-
-Some composition writes also follow a symbolic link placed at a build-file name. This can overwrite a file outside the
-build directory, even when the command subsequently refuses and never switches the active installation. `--check`
-builds files too; it is not a read-only operation.
-
-The reproduced failures involved another writer changing the in-progress build directory. Keep that directory private
-to the build and prevent other processes from changing it while the command runs. The install lock serializes
-cooperating install and rollback commands; it does not exclude editors, synchronizers or other programs. Running as
-one person is not evidence that there is no other writer.
-
-Some replacements and removals have a further interval between checking a file and renaming or unlinking it. Those
-checks are not atomic conditional operations: a concurrent change during that interval is not guaranteed to be
-preserved. This limitation also applies to affected destinations outside the build directory. A correction to the
-build's record and writes is in progress; it is not included or cleared in this release.
+- Contracts for context, memory, skills, tools, roles, bots, routines and the engine, with a checker that enforces
+  what a program can check.
+- The public skills rewritten to the skill contract: procedure only, with handles for places, tool interfaces for
+  programs and routing classes for models; what belongs to one person stays in that person's home.
+- A private home, with a generic template to start from.
+- The `px` command: check, install, roll back, sync, status, new skills, connections and jobs.
+- The installation: `px install` builds one installed copy from a commit of the code and a commit of the home, checks
+  it, and switches the agents to it in one step; `px rollback` goes one step back; `px status` names any difference
+  from what was installed.
+- Doorways generated for Claude Code and Codex, a terminal command per bot, and Hermes profiles.
+- The Obsidian connector: a folder of notes as a knowledge graph.
+- A release check for personal information, with the private terms kept only in the home.
+- The workflow engine: a job is a graph of agents, shown once for approval and run only after it, on three routes,
+  with acceptance decided by an inspection.
+- Known limits: while the installer built a new copy, another program writing in its build folder could have files
+  taken in, removed, or written outside the folder. Corrected in 5.1.0.

@@ -8,8 +8,12 @@ their publisher (publish.py) and the Hermes builder (extensions/hermes/build.py)
   read(path)        (kind, bytes, stat). A plain file is opened only when its lstat shows one, then without following
                     and without blocking; fstat must show the same file, plain, with one link (\"links\" otherwise; with
                     any_links, more are allowed) before the first read; it is read whole and must be unchanged while read.
-  names(folder)     the names in a folder, None when the folder is established absent; listed twice, and the two lists
-                    must be the same (an answer cut short is not taken); any other failure raises Unknown.
+  names(folder)     the names in a folder (a path, or a descriptor of a folder opened by the caller), None when the
+                    folder is established absent; listed twice, and the two lists must be the same (an answer cut short
+                    is not taken); any other failure raises Unknown.
+  acl(fd)           whether the file or folder open at fd carries an extended access-control list (macOS:
+                    acl_get_fd_np; Linux: a POSIX ACL attribute); Unknown when that cannot be told, never "none".
+  flags(stat)       the file flags a stat shows (st_flags; 0 where the system has none).
   target(path)      where the link path points (read twice, the same and not empty), None when path is established
                     absent; Unknown when it cannot be read; NotALink when path is something else.
   real(path)        path with every link in it resolved, each looked at as above (a link that cannot be read is
@@ -38,6 +42,9 @@ their publisher (publish.py) and the Hermes builder (extensions/hermes/build.py)
   remove(path, expect)  unlink a plain file only while it still holds `expect`; a link only while it still points to
                     `expect` (a str). Refused otherwise.
   rename_new(a, b)  rename a to b only where b does not exist (one exclusive step; never over an entry).
+  make_folders(path)  path made a folder, with every folder above it that is established absent: each looked at
+                    strictly (kind), each made by one mkdir; an entry that appears meanwhile must be a folder, and
+                    anything else on the way (a file, a link, other) is Refused. Never follows a link it did not find.
   leftovers(path)   the temporaries stopped runs left beside path. They are kept: never truncated, deleted or reused.
 
 `stop`, where a caller passes one, is called with \"written\" (the temporary complete, before the last checks and the
@@ -116,7 +123,7 @@ def kind(path):
 def names(folder):
     try: first = sorted(os.listdir(folder))
     except OSError as e:
-        if e.errno == errno.ENOENT and _absent(folder): return None
+        if e.errno == errno.ENOENT and not isinstance(folder, int) and _absent(folder): return None
         raise Unknown(f"{folder} cannot be listed ({_why(e)})")
     try: second = sorted(os.listdir(folder))
     except OSError as e: raise Unknown(f"{folder} cannot be listed ({_why(e)})")
@@ -190,6 +197,36 @@ def walk(root):
             else: out[r] = ("other",)
     go(str(root), "")
     return out
+
+
+_ACL_TYPE_EXTENDED = 0x100   # macOS <sys/acl.h>
+
+
+_ACL = []   # (acl_get_fd_np, acl_free), loaded once
+
+
+def acl(fd):
+    if sys.platform == "darwin":
+        if not _ACL:
+            libc = ctypes.CDLL(None, use_errno=True); get, free = libc.acl_get_fd_np, libc.acl_free
+            get.restype, get.argtypes, free.argtypes = ctypes.c_void_p, [ctypes.c_int, ctypes.c_int], [ctypes.c_void_p]
+            _ACL[:] = [get, free]
+        get, free = _ACL
+        ctypes.set_errno(0); a = get(fd, _ACL_TYPE_EXTENDED); e = ctypes.get_errno()
+        if a: free(a); return True
+        if e == errno.ENOENT: return False                     # the system's answer for "no extended list"
+        raise Unknown(f"whether a file carries an access-control list cannot be told ({os.strerror(e) if e else 'no answer'})")
+    if sys.platform.startswith("linux"):
+        try: there = os.listxattr(fd)
+        except OSError as e:
+            if e.errno in (errno.ENOTSUP, getattr(errno, "EOPNOTSUPP", errno.ENOTSUP)): return False   # a filesystem without them
+            raise Unknown(f"whether a file carries an access-control list cannot be told ({_why(e)})")
+        return any(n in ("system.posix_acl_access", "system.posix_acl_default") for n in there)
+    raise Unknown(f"whether a file carries an access-control list cannot be told on {sys.platform}")
+
+
+def flags(s):
+    return getattr(s, "st_flags", 0)
 
 
 def _sig(s):
@@ -334,3 +371,17 @@ def rename_new(a, b):
     elif sys.platform.startswith("linux") and hasattr(libc, "renameat2"): r = libc.renameat2(-100, x, -100, y, ctypes.c_uint(1))   # RENAME_NOREPLACE
     else: raise OSError(errno.ENOTSUP, "no exclusive rename on this system; nothing was moved", str(b))
     if r != 0: e = ctypes.get_errno(); raise OSError(e, os.strerror(e), str(b))
+
+
+def make_folders(path):
+    path = Path(os.path.abspath(str(path))); todo = []
+    while True:
+        k = kind(path)
+        if k == "dir": break
+        if k != "absent": raise Refused(f"{path} is {WHAT.get(k, k)}, not a folder; nothing made under it")
+        todo.append(path); path = path.parent
+    for d in reversed(todo):
+        try: os.mkdir(d)
+        except FileExistsError:
+            if kind(d) != "dir": raise Refused(f"{d} appeared meanwhile and is not a folder; nothing made under it")
+        except OSError as e: raise Unknown(f"{d} cannot be made ({_why(e)})")

@@ -20,7 +20,8 @@ The home names the place in `<home>/praxis.yaml`, outside this tree, the home an
     <root>/installs/<id>/             never changed once placed
       code/                           this tree at the commit
       homeproc/                       the home's procedure at the home commit: its skills (private skills, private
-                                      rules, placement maps, skill data), its references, its tools, its settings
+                                      rules, placement maps, skill data), its references, its tools, its settings,
+                                      the bundles it added and their record (bundle.md)
       skills/<name>/                  the effective skills (skill.md), as files
       MANIFEST.json                   both commits; who installed; the pull requests that brought the code in, as far
                                       as the commit subjects say; the hash of every installed file; the hash of every
@@ -67,6 +68,21 @@ program keeps under the same name is never the authority for the step.
   checks, and every name resolving to exactly one skill. Build and validate before switching the active
   installation. A failed command may leave build files or an unfinished transition; a non-zero exit does not
   establish that nothing changed. Inspect the reported state and the known installer limits before recovery.
+- The build writes only into a folder it creates, and records each write as it makes it: each file's bytes, mode
+  and flags, each folder's identity, mode and flags. What the build reads of its own output, the skill-name map
+  included, it reads from that record. One test decides whether an entry of that folder is the build's own, at every
+  look that leads to keeping, replacing, placing or removing it: a file of one link with the recorded bytes and mode,
+  this user's, with the flags it was created with and no extended access-control list; a folder the build created
+  (its device and inode), with the mode and flags it was created with, this user's, no extended access-control list.
+  Anything else keeps the build folder, named, and nothing is switched. A new folder's identity is taken from its
+  creation. The folder is compared with the record after the export, before the manifest, after it is completed,
+  after it is put on disk, before it is placed and after; a clean-up confirms every entry before it removes the first
+  and says what it removed if it stops. The group, extended attributes and times of the build's entries are neither
+  compared nor preserved (the build writes 0644 and 0755 files and 0755 folders). What is left: a change made after a
+  step's last look and before its own rename, unlink or removal of a folder; a change made and undone between two
+  looks, which the contract checks can read (their verdict can then concern other bytes than those installed, never
+  install them); an empty folder of this user's with exactly the mode asked, put in place of one the build has just
+  created. Once placed, an installation is compared with its manifest by its files' bytes only.
 - Switch in one step, the rename of `current`. Keep the previous installation; a rollback is one step back. Each
   install and rollback records who made it. Before its first link changes, a switch records the pair of links it
   starts from and the pair it makes (`<root>/switch.json`), on disk before the new installation is placed; a switch

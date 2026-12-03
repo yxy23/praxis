@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Release check: scan the folders a public release is built from for personal information.
 
-    check_release.py [TREE] [--home DIR] [--terms FILE] [--json]
+    check_release.py [TREE] [--home DIR] [--terms FILE] [--json] [--strict --published REPO ...]
 
-Two kinds of finding, in every text file under TREE's release folders (core, adapters, extensions, tests, guide and
-the top-level files; never reference/ or docs/, which are working records and are not released; a release's
+Two kinds of finding, in every text file under TREE's release folders (core, adapters, extensions, tests, guide,
+bundles and the top-level files; never reference/ or docs/, which are working records and are not released; a release's
 documents are in guide/):
 
 - generic patterns, the same for everyone: email addresses, home paths, IP addresses and phone-like numbers;
@@ -31,7 +31,17 @@ This default mode is lint for everyday use (`px check` runs it); it is not a pub
 - a `[decide]` match, a file that cannot be read as text (binary, not UTF-8) and a link are failures;
 - an `[allow]` exception counts only when it names the reviewed content by hash, `<file> sha256=<hex>: <term>`, and the
   file still has that hash; `<file> sha256=<hex>: (binary)` lets one reviewed binary file through the same way.
-  An exception without a hash, or with a stale one, is reported and not applied.
+  An exception without a hash, or with a stale one, is reported and not applied;
+- the version (RELEASING.md, core/tools/versions.py, whose `--checks` prints every check and its modes): every check
+  the everyday mode makes, and then the publication checks: `VERSION` must not name a version already published (a
+  release tag `vX.Y.Z` or `public/vX.Y.Z` in any repository given with `--published`, required: give the general code
+  and the public repository), the section for it must not be empty, and no change note may be left in `changes/`.
+  A section for it still headed `Unreleased, to be X.Y.Z` is said in a note, not failed (an export of a tree on its
+  way checks the same); the release dates it.
+
+The everyday mode checks the version where the tree has a `VERSION` file: the number well formed; every heading of the
+change list of one of the two forms; no number with two sections; newest first; an Unreleased section for the number
+in VERSION only; a section for that number; and `changes/` holding only one-line notes `<name>.md`.
 """
 from __future__ import annotations
 
@@ -43,7 +53,7 @@ import re
 import sys
 from pathlib import Path
 
-RELEASE_FOLDERS = ("core", "adapters", "extensions", "tests", "guide")
+RELEASE_FOLDERS = ("core", "adapters", "extensions", "tests", "guide", "bundles", "changes")
 NOT_RELEASED = ("reference", "docs")
 SKIP_PARTS = {"__pycache__", ".git", ".pytest_cache", "node_modules"}
 SKIP_SUFFIXES = {".pyc", ".pyo"}
@@ -165,9 +175,14 @@ def every_file(tree: Path):
             yield p
 
 
+INCLUDED = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*@\d+\.\d+")
+
+
 def _lines(found, rel, n, line, terms, allowed):
     for kind, rx in GENERIC:
         for m in rx.finditer(line):
+            if kind == "email address" and Path(str(rel)).name == "bundle.md" and line.startswith("includes:") and INCLUDED.fullmatch(m.group(0)):
+                continue                                              # a bundle's includes: <bundle>@<major.minor>, not an address
             if not generic_ok(kind, m):
                 found["fail"].append({"file": rel, "line": n, "kind": kind, "text": m.group(0)})
     for section, term, rx in terms:
@@ -224,6 +239,8 @@ def main(argv=None) -> int:
     ap.add_argument("--terms", help="a terms file, instead of the home's")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--strict", action="store_true", help="the publication gate, on the exact export (see above)")
+    ap.add_argument("--published", action="append", default=[], metavar="REPO",
+                    help="a git repository whose release tags name the versions already published (strict: required)")
     a = ap.parse_args(argv)
     tree = Path(a.tree).expanduser().resolve()
     tp = Path(a.terms).expanduser() if a.terms else terms_path(home_dir(a.home))
@@ -240,6 +257,17 @@ def main(argv=None) -> int:
         return 1
     result = scan(tree, terms, allow, strict=a.strict)
     result["terms_file"] = str(tp) if terms else None
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import versions
+    vnotes = []
+    # The version checks (versions.CHECKS): strict runs every everyday check and adds the publication checks.
+    vprobs, done = [], None
+    if a.strict and a.published:
+        try: done = versions.published(a.published); result["published_versions"] = sorted(done, key=versions.key)
+        except versions.VersionError as e: vprobs, done = [f"[not-published] {e}"], set()
+    vprobs += versions.check(tree, strict=a.strict, published=done, notices=vnotes)
+    result["version_problems"], result["version_notices"] = vprobs, vnotes
+    result["failures"] += [{"file": "VERSION", "line": 0, "kind": "version", "text": v} for v in vprobs]
     if a.strict:
         records = sorted({p for p in NOT_RELEASED if (tree / p).exists()})
         result["failures"] += [{"file": p, "line": 0, "kind": "working records in a release", "text": p} for p in records]
@@ -247,6 +275,35 @@ def main(argv=None) -> int:
                                 "text": f["text"]} for f in result["for_the_principal_to_decide"]]
         result["failures"] += [{"file": p, "line": 0, "kind": "not read (binary or not UTF-8)", "text": p} for p in result["binary_files_not_read"]]
         result["failures"] += [{"file": p, "line": 0, "kind": "a link", "text": p} for p in result["links"]]
+    here = Path(os.path.abspath(__file__)).parent
+    sys.path.insert(0, str(here)); sys.path.insert(0, str(here.parent.parent / "adapters"))
+    import plainfile
+    try:   # the manual tool beside this checker, looked at strictly: only a file that is not there is absent
+        tool = plainfile.kind(here / "manual.py")
+    except plainfile.Error as e:
+        tool = f"cannot be looked at ({e})"
+    if tool == "file":
+        import manual
+        try:   # whether the tree has a manual is looked at strictly: a look that fails is a failure, never "no manual"
+            has_manual = manual.Disk(tree).exists("guide/manual/outline.txt") or (a.strict and manual.Disk(tree).exists("adapters/praxis_cli.py"))
+            unseen = None
+        except manual.ManualError as e:
+            has_manual, unseen = True, str(e)
+    else:   # no tool here: a tree with a manual is a failure with its reason; one without is checked as before
+        try:
+            seen = [r for r in ("guide/manual/outline.txt",) + (("adapters/praxis_cli.py",) if a.strict else ()) if plainfile.kind(tree / r) != "absent"]
+        except plainfile.Error as e:
+            seen = [f"(cannot be looked at: {e})"]
+        has_manual = bool(seen)
+        unseen = (f"the tree has a manual ({', '.join(seen)}), but {here / 'manual.py'} "
+                  f"{'is not there' if tool == 'absent' else 'is ' + plainfile.WHAT.get(tool, tool)}: the manual cannot be checked") if seen else None
+    if has_manual:
+        # The manual of the general code (core/tools/manual.py): it must build whole, every skill, command and routine
+        # with its entry and every chapter the outline names present; on the export (--strict) of the general code it
+        # must be there, outline and built MANUAL.md and manual.html, as the export builds them now. Built files in a
+        # checkout are never compared; the everyday check looks only where the tree has an outline.
+        result["manual_problems"] = [unseen] if unseen else manual.check(manual.Disk(tree), compare=a.strict)
+        result["failures"] += [{"file": "guide/manual", "line": 0, "kind": "manual", "text": p} for p in result["manual_problems"]]
     if a.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
@@ -258,6 +315,7 @@ def main(argv=None) -> int:
             print("for the principal to decide (not failures):")
             for f in result["for_the_principal_to_decide"]:
                 print(f"  {f['file']}:{f['line']}: {f['text']}")
+        for n in result["version_notices"]: print(f"note: {n}")
         for s in result["exceptions_not_applied"]:
             print(f"exception not applied (no hash, or the file changed since review): {s['file']}: {s['term']}")
         print(f"{'STRICT ' if a.strict else ''}release check {tree}: {len(result['failures'])} failures, "

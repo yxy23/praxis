@@ -1,6 +1,6 @@
 # Which command performs each shared tool interface on this machine (core/contracts/tool.md).
 # Each entry: effect, implementation, status (verified | fixed-untested | parked | missing).
-# `px connect obsidian` adds the knowledge.* entries here.
+# px setup adds the knowledge.* entries here when you name a notes folder.
 # The job.* entries are the workflow engine's verbs (core/tools/job/TOOL.md). Mark one verified only once it has run
 # on this machine.
 tools:

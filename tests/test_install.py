@@ -1,7 +1,7 @@
 """The pinned installation (adapters/install.py) and the effective skill (adapters/compose.py), on a made-up tree and
 home in a temporary folder. Standard library only: python3 -m unittest test_install"""
 import errno, io, json, os, shutil, stat, subprocess, sys, tempfile, unittest
-from contextlib import contextmanager, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 
 TREE = Path(__file__).resolve().parents[1]
@@ -310,6 +310,31 @@ install.reconcile = reconcile
 install.install(home, user, by="test")
 if n == 0: open(out, "w").write(str(count[0]))
 '''
+
+
+class AHomeWithABundle(Fixture):
+    """A home whose bundles.yaml lists a bundle: its skill is installed with the home's overlay composed in, its
+    reference is a named place, and the manifest records the bundle; once the line is gone, the next installation has
+    neither."""
+
+    def test_a_listed_bundle_is_installed_and_an_unlisted_one_is_not(self):
+        (self.src / "core/tools/check_bundle.py").write_bytes((TREE / "core/tools/check_bundle.py").read_bytes())
+        git(self.src, "add", "-A"); git(self.src, "commit", "-qm", "the bundle checker")
+        k = self.home / "bundles/kit"; (k / "skills/kit-step").mkdir(parents=True); (k / "references").mkdir()
+        (k / "bundle.md").write_text("---\nbundle:\n  name: kit\n  version: 0.1.0\n  description: A made-up bundle.\nscope: private\n"
+                                     "includes: []\nneeds:\n  tools: []\n---\n\nStart from kit-step.\n")
+        (k / "skills/kit-step/SKILL.md").write_text(SKILL.format(name="kit-step").replace("scope: public", "scope: private")
+                                                    .replace("1. Read `references/steps.md`.", "1. Read {ref:kit-notes}."))
+        (k / "references/kit-notes.md").write_text("# Kit notes\n\nShared.\n")
+        (self.home / "skills/kit-step").mkdir(); (self.home / "skills/kit-step/rules.private.md").write_text("# Private\n\n## Accounts\n\nThe kit's own account.\n")
+        (self.home / "bundles.yaml").write_text('bundles:\n  kit:\n    version: "0.1.0"\n    scope: "private"\n    source: "folder:kit"\n')
+        self.commit_home("a bundle")
+        rc, out = self.run_install(); self.assertEqual(rc, 0, out)
+        t = (self.root / "current/skills/kit-step/SKILL.md").read_text()
+        self.assertIn("The kit's own account.", t); self.assertIn("kit-notes", t); self.assertEqual(sorted(self.current()["bundles"]), ["kit"])
+        (self.home / "bundles.yaml").write_text("bundles: {}\n"); self.commit_home("the line gone")
+        rc, out = self.run_install(); self.assertEqual(rc, 0, out)
+        self.assertFalse((self.root / "current/skills/kit-step").exists()); self.assertEqual(self.current()["bundles"], {})
 
 
 class ARollbackBeforeAnyInstall(Fixture):
@@ -1569,6 +1594,407 @@ class TheBuildFolderIsKeptUnlessItIsThisRunsOwn(Fixture):
                 b = self.put_at("exported", lambda b: ((b / "skills").mkdir(), (b / "skills/foreign.md").write_bytes(FOREIGN)), check)
                 self.assertEqual((b / "skills/foreign.md").read_bytes(), FOREIGN)
                 shutil.move(str(b), str(Path(self.tmp.name) / f"kept-name-{check}"))
+
+
+PARAGRAPH = b"\nA valid ordinary paragraph of someone else's, appended to the built text.\n"
+PLAIN = b"Ordinary text of someone else's, without frontmatter.\n"
+VALID = b"---\nname: alpha\ndescription: Use when testing.\n---\n\nA valid text of someone else's.\n"
+
+
+class TheBuildRecordIsMadeByItsOwnWrites(Fixture):
+    """The build records each file as it writes it (its bytes from the write itself), and each write into its folder
+    is a new entry created exclusively or a replacement over the bytes recorded for that name. After a first
+    installation and a new source commit, foreign content is put in the build folder at a moment of the build (a
+    stop_at hook, or right after compose._copy_tree has copied a skill), and install or install --check goes on: the
+    foreign content must be there afterwards byte for byte (and the file a link leads to, outside the folder), the
+    answer a refusal that names the folder kept, current and previous unchanged, and no success reported."""
+
+    def setUp(self):
+        super().setUp()
+        (self.home / "context/loaders/lens").mkdir(parents=True)   # a loader: a stub, its folder and its files
+        (self.home / "context/loaders/lens/LOADER.md").write_text("---\nname: lens\n---\n# Lens\n\nLoad the lens context.\n")
+        self.commit_home("a loader"); self.assertEqual(self.run_install()[0], 0)
+        git(self.src, "commit", "-q", "--allow-empty", "-m", "second"); self.before = self.state()
+        self.outside = Path(self.tmp.name) / "outside"; self.outside.mkdir(); self.n = 0
+
+    def state(self):
+        return (os.readlink(self.root / "current"), os.readlink(self.root / "previous") if os.path.lexists(self.root / "previous") else None,
+                sorted(os.listdir(self.root / "installs")), os.path.lexists(self.root / "switch.json"))
+
+    def run_at(self, hook, put, check, copied=None):
+        """`put(build folder)` at stop_at(hook), or with `copied` right after compose._copy_tree has copied that skill;
+        then the command goes on. Returns (the folder, the answer, what it printed)."""
+        real_stop, real_copy, seen = install.stop_at, compose._copy_tree, []
+        def at(stage):
+            if stage == hook: (b,) = self.root.glob(".staging-*"); seen.append(b); put(b)
+        def copy(src, dst, *a, **k):
+            r = real_copy(src, dst, *a, **k)
+            if dst.name == copied: b = dst.parent.parent; seen.append(b); put(b)
+            return r
+        if copied: compose._copy_tree = copy
+        else: install.stop_at = at
+        try: rc, out = self.run_install(check_only=check)
+        finally: install.stop_at, compose._copy_tree = real_stop, real_copy
+        self.assertEqual(len(seen), 1, f"the moment was not reached: {rc} {out}")
+        return seen[0], rc, out
+
+    def refused(self, b, rc, out):
+        """A refusal that names the folder kept; the folder there; nothing switched; no success said. The folder is
+        then moved aside by the test, so that the next case starts as this one did."""
+        self.assertIsInstance(rc, install.InstallError, out)
+        self.assertIn(str(b), str(rc)); self.assertIn("kept", str(rc)); self.assertTrue(b.is_dir())
+        self.assertEqual(self.state(), self.before); self.assertNotIn("installed ", out); self.assertNotIn("build and validate", out)
+        self.n += 1; shutil.move(str(b), str(Path(self.tmp.name) / f"kept-{self.n}"))
+
+    # Three cases found through the installer, each through px install and px install --check.
+    def appended(self, check):
+        f, want = "skills/alpha/SKILL.md", []
+        def put(b):
+            with open(b / f, "ab") as h: h.write(PARAGRAPH)
+            want.append((b / f).read_bytes())
+        b, rc, out = self.run_at("composed", put, check)
+        self.assertFalse((b / f).is_symlink()); self.assertEqual((b / f).read_bytes(), want[0])
+        self.refused(b, rc, out)
+
+    def without_frontmatter(self, check):
+        f = "skills/alpha/SKILL.md"
+        b, rc, out = self.run_at("composed", lambda b: (b / f).write_bytes(PLAIN), check)
+        self.assertFalse((b / f).is_symlink()); self.assertEqual((b / f).read_bytes(), PLAIN)
+        self.refused(b, rc, out)
+
+    def link_after_the_copy(self, check):
+        target, f, want = self.outside / f"beta-SKILL-{check}.md", "skills/beta/SKILL.md", []
+        def put(b):
+            target.write_bytes((b / f).read_bytes()); want.append(target.read_bytes()); (b / f).unlink(); (b / f).symlink_to(target)
+        b, rc, out = self.run_at(None, put, check, copied="beta")
+        self.assertEqual(os.readlink(b / f), str(target)); self.assertEqual(target.read_bytes(), want[0])   # the outside file too
+        self.refused(b, rc, out)
+
+    def test_a_valid_paragraph_appended_through_install(self): self.appended(False)
+    def test_a_valid_paragraph_appended_through_check(self): self.appended(True)
+    def test_text_without_frontmatter_through_install(self): self.without_frontmatter(False)
+    def test_text_without_frontmatter_through_check(self): self.without_frontmatter(True)
+    def test_a_link_out_of_the_folder_after_the_copy_through_install(self): self.link_after_the_copy(False)
+    def test_a_link_out_of_the_folder_after_the_copy_through_check(self): self.link_after_the_copy(True)
+
+    def test_the_same_check_and_install_without_it(self):
+        rc, out = self.run_install(check_only=True); self.assertEqual(rc, 0, out); self.assertIn("nothing switched", out)
+        self.assertEqual(self.state(), self.before); self.assertEqual(list(self.root.glob(".staging-*")), [])
+        rc, out = self.run_install(); self.assertEqual(rc, 0, out); self.assertNotEqual(self.state()[0], self.before[0])
+        self.assertEqual(list(self.root.glob(".staging-*")), []); self.assertEqual(install.verify(self.root / "current"), [])
+        self.assertTrue((self.root / "current/skills/lens/LOADER.md").is_file())
+
+    # One control per writer site: at the moment right before it, an ordinary foreign file, a link and a hard link to
+    # a file outside the folder, and a FIFO at the name it writes next (for a replacement, in place of the file).
+    SITES = (("export into code/ (its first entry)", "staged", "code"),
+             ("export into homeproc/", "exported-code", "homeproc"),
+             ("the skills/ folder", "exported", "skills"),
+             ("compose: a skill's folder, then its files copied", "skills", "skills/alpha"),
+             ("compose: the private rules at their slots (a replacement)", "copied:alpha", "skills/alpha/references/steps.md"),
+             ("compose: the manifest-mode copy of the private rules", "copied:alpha", "skills/alpha/private"),
+             ("compose: SKILL.md (a replacement)", "slots:beta", "skills/beta/SKILL.md"),
+             ("a stub's folder and its loader's files", "skill:beta", "skills/lens"),
+             ("a stub's SKILL.md", "stub:lens", "skills/lens/SKILL.md"),
+             ("MANIFEST.json created", "composed", "MANIFEST.json"),
+             ("MANIFEST.json completed (a replacement)", "manifested", "MANIFEST.json"))
+
+    def test_each_writer_site_refuses_what_is_at_the_name_it_writes(self):
+        for label, hook, rel in self.SITES:
+            if "manifest-mode" in label:
+                (self.home / "skills/alpha/placement.yaml").write_text("mode: manifest\n"); self.commit_home("manifest mode")
+            for kind in ("file", "link", "hardlink", "fifo"):
+                for check in (False, True):
+                    with self.subTest(site=label, kind=kind, check=check):
+                        outside, got = self.outside / f"{self.n}-{kind}", {}
+                        def put(b):
+                            p = b / rel; had = p.read_bytes() if p.is_file() else None
+                            outside.write_bytes(had if had is not None else VALID); got["outside"] = outside.read_bytes()
+                            if os.path.lexists(p): p.unlink()
+                            if kind == "file": p.write_bytes(FOREIGN)
+                            elif kind == "link": p.symlink_to(outside)
+                            elif kind == "hardlink": os.link(outside, p)
+                            else: os.mkfifo(p)
+                            got["lstat"] = os.lstat(p)
+                        b, rc, out = self.run_at(hook, put, check)
+                        p, s = b / rel, os.lstat(b / rel)
+                        self.assertEqual((s.st_ino, stat.S_IFMT(s.st_mode)), (got["lstat"].st_ino, stat.S_IFMT(got["lstat"].st_mode)))
+                        if kind == "file": self.assertEqual(p.read_bytes(), FOREIGN)
+                        if kind == "link": self.assertEqual(os.readlink(p), str(outside))
+                        self.assertEqual(outside.read_bytes(), got["outside"])            # nothing written through it
+                        self.refused(b, rc, out)
+            if "manifest-mode" in label:
+                (self.home / "skills/alpha/placement.yaml").write_text('mode: inline\nslots:\n  account-scope: ["Accounts"]\n  report-labels: ["Notes [1]", "Notes [2]"]\n')
+                self.commit_home("inline again")
+
+    def test_an_exception_or_an_interrupt_during_the_build_keeps_foreign_bytes_and_says_so(self):
+        real = install.stop_at
+        for stop in (RuntimeError, KeyboardInterrupt):
+            for check in (False, True):
+                with self.subTest(stop=stop.__name__, check=check):
+                    def put(b): (b / "skills/alpha/foreign.md").write_bytes(FOREIGN); raise stop("stopped during the build")
+                    err, seen = io.StringIO(), []
+                    def at(stage):
+                        if stage == "composed": (b,) = self.root.glob(".staging-*"); seen.append(b); put(b)
+                    install.stop_at = at
+                    try:
+                        with redirect_stderr(err):
+                            try: rc, out = self.run_install(check_only=check)
+                            except KeyboardInterrupt: rc, out = "interrupted", ""
+                    finally: install.stop_at = real
+                    (b,) = seen; self.assertEqual((b / "skills/alpha/foreign.md").read_bytes(), FOREIGN)
+                    said = str(rc) if stop is RuntimeError else err.getvalue()
+                    if stop is KeyboardInterrupt: self.assertEqual(rc, "interrupted")
+                    else: self.assertIsInstance(rc, install.Kept); self.assertIn("stopped during the build", said)
+                    self.assertIn(str(b), said); self.assertIn("kept", said); self.assertEqual(self.state(), self.before)
+                    self.n += 1; shutil.move(str(b), str(Path(self.tmp.name) / f"kept-{self.n}"))
+        with self.subTest("without foreign bytes, the run's own folder is removed"):
+            def boom(stage):
+                if stage == "composed": raise RuntimeError("stopped during the build")
+            install.stop_at = boom
+            try: self.assertRaises(RuntimeError, self.run_install)
+            finally: install.stop_at = real
+            self.assertEqual(list(self.root.glob(".staging-*")), []); self.assertEqual(self.state(), self.before)
+
+
+
+def acl_on(path, entry):
+    """An extended access-control entry added to path (macOS chmod +a): its bytes and permission bits unchanged."""
+    subprocess.run(["/bin/chmod", "+a", entry, str(path)], check=True, capture_output=True)
+
+
+def has_acl(path):
+    r = subprocess.run(["/bin/ls", "-led", str(path)], check=True, capture_output=True, text=True).stdout.splitlines()
+    return len(r) > 1
+
+
+FOREIGN_PARA = "A paragraph of another program's, read by the skill map and put back."
+
+
+class TheBuildKeepsOnlyWhatIsItsOwn(Fixture):
+    """The review of the build record (five findings and two further cases), each through px install and px install
+    --check after a first installation and a new source commit. What another program does is simulated in-process at
+    the named point. Each case: what was put is there afterwards as put, the answer is a refusal naming the folder it
+    keeps (or, where the build never takes the foreign content, a success whose installation holds only the commits'
+    bytes), and current and previous are as they were."""
+
+    def setUp(self):
+        super().setUp()
+        (self.home / "context/loaders/lens").mkdir(parents=True)
+        (self.home / "context/loaders/lens/LOADER.md").write_text("---\nname: lens\n---\n# Lens\n\nLoad the lens context.\n")
+        self.commit_home("a loader"); self.assertEqual(self.run_install()[0], 0)
+        git(self.src, "commit", "-q", "--allow-empty", "-m", "second"); self.before = self.state(); self.n = 0
+        self.outside = Path(self.tmp.name) / "outside"; self.outside.mkdir()
+        real = install.Built.__init__; self.recs = []
+        def init(rec, path): real(rec, path); self.recs.append(rec)
+        install.Built.__init__ = init; self.addCleanup(setattr, install.Built, "__init__", real)
+
+    def state(self):
+        return (os.readlink(self.root / "current"), os.readlink(self.root / "previous") if os.path.lexists(self.root / "previous") else None,
+                sorted(os.listdir(self.root / "installs")), os.path.lexists(self.root / "switch.json"))
+
+    def stage(self):
+        bs = list(self.root.glob(".staging-*")); self.assertEqual(len(bs), 1, f"one build folder, there: {bs}"); return bs[0]
+
+    def patched(self, obj, name, value):
+        """obj.name set to value for this test; what was there (a class's own entry as it is, a static method kept one)
+        put back after it."""
+        raw = obj.__dict__[name] if isinstance(obj, type) and name in obj.__dict__ else getattr(obj, name)
+        setattr(obj, name, value); self.addCleanup(setattr, obj, name, raw)
+
+    def go(self, check, stop=None):
+        """The command, with `stop(stage)` called at each stop_at; (answer, printed)."""
+        if stop is not None:
+            real = install.stop_at
+            def at(s): stop(s); real(s)
+            install.stop_at = at
+        try:
+            err = io.StringIO()
+            with redirect_stderr(err): rc, out = self.run_install(check_only=check)
+        finally:
+            if stop is not None: install.stop_at = real
+        return rc, out
+
+    def refused(self, rc, out, where=None):
+        """A refusal naming the folder it keeps; nothing switched; no success said. Returns the folder kept."""
+        self.assertIsInstance(rc, install.InstallError, out)
+        b = where or self.stage(); self.assertIn(str(b), str(rc)); self.assertIn("kept", str(rc))
+        self.assertEqual(self.state(), self.before); self.assertNotIn("installed ", out); self.assertNotIn("build and validate", out)
+        return b
+
+    # 1. What the skill map reads is the record, not the folder.
+    def plan_edited(self, variant, check):
+        real = install.sp.plan
+        def plan(hsrc, code, *a, **k):
+            if variant == "loader": f, old, new = hsrc / "context/loaders/lens/LOADER.md", b"Load the lens context.", FOREIGN_PARA.encode()
+            else: f, old, new = code / "core/skills/alpha/SKILL.md", b"name: alpha\n", b"name: alpha\naliases: [evil]\n"
+            orig = f.read_bytes()
+            with open(f, "r+b") as h: h.write(orig.replace(old, new, 1)); h.truncate()
+            try: return real(hsrc, code, *a, **k)
+            finally:
+                with open(f, "r+b") as h: h.write(orig); h.truncate()
+        self.patched(install.sp, "plan", plan)
+        rc, out = self.go(check)
+        rec = self.recs[-1]
+        self.assertFalse(any(FOREIGN_PARA.encode() in d for d, _ in rec.files.values()), "the foreign paragraph was written as the build's own")
+        self.assertFalse(any(r.split("/")[:2] == ["skills", "evil"] for r in rec.files), "a foreign skill name was built")
+        self.assertEqual(rc, 0, out)
+        if not check:
+            self.assertNotIn(FOREIGN_PARA, (self.root / "current/skills/lens/SKILL.md").read_text())
+            self.assertEqual(self.current()["names"], ["alpha", "beta", "lens"])
+            self.assertFalse(os.path.lexists(self.home / ".claude/skills/evil")); self.assertEqual(install.verify(self.root / "current"), [])
+
+    def test_1a_a_loader_paragraph_read_by_the_skill_map_through_install(self): self.plan_edited("loader", False)
+    def test_1a_a_loader_paragraph_read_by_the_skill_map_through_check(self): self.plan_edited("loader", True)
+    def test_1b_an_alias_read_by_the_skill_map_through_install(self): self.plan_edited("alias", False)
+    def test_1b_an_alias_read_by_the_skill_map_through_check(self): self.plan_edited("alias", True)
+
+    # 2. A folder's mode, an access-control list, and a new folder's identity.
+    def folder_mode(self, check):
+        rc, out = self.go(check, lambda s: s == "composed" and os.chmod(self.stage() / "skills/alpha", 0o777))
+        b = self.refused(rc, out); self.assertEqual(stat.S_IMODE(os.lstat(b / "skills/alpha").st_mode), 0o777)
+
+    def test_2a_a_folder_chmod_between_steps_through_install(self): self.folder_mode(False)
+    def test_2a_a_folder_chmod_between_steps_through_check(self): self.folder_mode(True)
+
+    def swapped_in_mkdir(self, check):
+        foreign = self.outside / "another-programs-folder"; os.mkdir(foreign); os.chmod(foreign, 0o777); ino = os.lstat(foreign).st_ino
+        armed, done = [], []
+        real = os.mkdir
+        def mkdir(path, *a, dir_fd=None, **k):
+            r = real(path, *a, dir_fd=dir_fd, **k) if dir_fd is not None else real(path, *a, **k)
+            if dir_fd is not None and path == "alpha" and armed and not done:
+                os.rmdir(path, dir_fd=dir_fd); os.rename(foreign, path, dst_dir_fd=dir_fd); done.append(1)
+            return r
+        self.patched(os, "mkdir", mkdir)
+        rc, out = self.go(check, lambda s: s == "skills" and armed.append(1))
+        self.assertTrue(done)
+        b = self.refused(rc, out)
+        self.assertEqual(os.lstat(b / "skills/alpha").st_ino, ino)                 # the other program's folder, there as put
+        self.assertEqual(stat.S_IMODE(os.lstat(b / "skills/alpha").st_mode), 0o777)
+
+    def test_2b_another_folder_renamed_in_as_a_new_folder_through_install(self): self.swapped_in_mkdir(False)
+    def test_2b_another_folder_renamed_in_as_a_new_folder_through_check(self): self.swapped_in_mkdir(True)
+
+    def an_acl(self, check):
+        rc, out = self.go(check, lambda s: s == "composed" and acl_on(self.stage() / "skills/alpha/SKILL.md", "everyone allow write,append"))
+        b = self.refused(rc, out); self.assertTrue(has_acl(b / "skills/alpha/SKILL.md"))
+
+    def test_2c_an_access_control_entry_between_steps_through_install(self): self.an_acl(False)
+    def test_2c_an_access_control_entry_between_steps_through_check(self): self.an_acl(True)
+
+    # 3. What was placed is the folder this run made, as it wrote it, before current moves.
+    def test_3_a_copy_put_at_the_build_folders_name_before_the_placing(self):
+        real = install.plainfile.rename_new; note = {}
+        def rename_new(a, b):
+            if os.path.basename(str(a)).startswith(".staging-") and not note:
+                a = str(a); moved = a + "-moved-by-other"; os.rename(a, moved); shutil.copytree(moved, a, symlinks=True)
+                with open(os.path.join(a, "skills/alpha/SKILL.md"), "ab") as h: h.write(PARAGRAPH)
+                Path(a, "skills/alpha/added-by-other.md").write_bytes(FOREIGN); note["moved"] = moved
+            return real(a, b)
+        self.patched(install.plainfile, "rename_new", rename_new)
+        rc, out = self.go(False)
+        self.assertIsInstance(rc, install.InstallError, out); self.assertEqual(self.state(), self.before)
+        self.assertIn("kept", str(rc)); self.assertNotIn("installed ", out)
+        (copy,) = [p for p in Path(self.root).rglob("added-by-other.md")]                 # the copy, there as put, named
+        self.assertIn(str(copy.parent.parent.parent), str(rc)); self.assertTrue((Path(note["moved"]) / "MANIFEST.json").is_file())
+        self.assertFalse(os.path.lexists(self.root / "switch.json"))
+
+    # 4. Built.replace's last look compares what its first look compares.
+    def replace_last_look(self, check, change):
+        inside, reads, seen = [], [], []
+        real_replace, real_read = install.Built.replace, install.Built._read_at
+        def replace(rec, p, data):
+            inside.append(p.name)
+            try: return real_replace(rec, p, data)
+            finally: inside.pop()
+        def read_at(fd, name):
+            if inside and inside[-1] == "MANIFEST.json" and name == "MANIFEST.json":
+                reads.append(1)
+                if len(reads) == 2: f = self.stage() / "MANIFEST.json"; change(f); seen.append(f)
+            return real_read(fd, name)
+        self.patched(install.Built, "replace", replace); self.patched(install.Built, "_read_at", staticmethod(read_at))
+        rc, out = self.go(check)
+        self.assertTrue(seen, "the last look was not reached")
+        return self.refused(rc, out)
+
+    def test_4b_a_mode_change_before_the_last_look_through_install(self):
+        b = self.replace_last_look(False, lambda f: os.chmod(f, 0o600)); self.assertEqual(stat.S_IMODE(os.lstat(b / "MANIFEST.json").st_mode), 0o600)
+    def test_4b_a_mode_change_before_the_last_look_through_check(self):
+        b = self.replace_last_look(True, lambda f: os.chmod(f, 0o600)); self.assertEqual(stat.S_IMODE(os.lstat(b / "MANIFEST.json").st_mode), 0o600)
+    def test_4c_other_bytes_before_the_last_look_control(self):
+        b = self.replace_last_look(False, lambda f: f.write_bytes(FOREIGN)); self.assertEqual((b / "MANIFEST.json").read_bytes(), FOREIGN)
+
+    # 5 and the reviewer's second case: the clean-up removes nothing it has not confirmed, by the same predicate.
+    def in_discard(self, check, at_read, change, fail=False):
+        """`change(path)` on skills/alpha/SKILL.md (or with at_read None, nothing) right before the at_read-th read of
+        that file inside the clean-up, after its comparison found nothing; with fail, install fails at validated."""
+        st = {"in": False, "compared": False, "reads": 0}; hit = []
+        real_disc, real_diff, real_read = install.Built.discard, install.Built.differences, install.Built._read_at
+        def discard(rec):
+            st["in"] = True
+            try: return real_disc(rec)
+            finally: st["in"] = False
+        def differences(rec):
+            r = real_diff(rec)
+            if st["in"]: st["compared"] = True
+            return r
+        def read_at(fd, name):
+            if st["in"] and st["compared"] and name == "SKILL.md" and at_read:
+                d = os.fstat(fd); rec = self.recs[-1]
+                if (d.st_dev, d.st_ino) == rec.dirs.get("skills/alpha"):
+                    st["reads"] += 1
+                    if st["reads"] == at_read: f = rec.path / "skills/alpha/SKILL.md"; change(f); hit.append(f)
+            return real_read(fd, name)
+        self.patched(install.Built, "discard", discard); self.patched(install.Built, "differences", differences)
+        self.patched(install.Built, "_read_at", staticmethod(read_at))
+        def stop(s):
+            if s == "validated":
+                self.files_then = sorted(str(p.relative_to(self.stage())) for p in self.stage().rglob("*") if p.is_file())
+                if fail: raise install.InstallError("an injected failure after validation")
+        rc, out = self.go(check, stop)
+        return rc, out, hit
+
+    def test_5_a_failed_read_in_the_clean_up_removes_nothing_and_says_so(self):
+        rec_reads = []
+        real_read = install.Built._read_at
+        st = {}
+        def read_at(fd, name):
+            if st.get("on") and name == "SKILL.md":
+                d = os.fstat(fd)
+                if (d.st_dev, d.st_ino) == self.recs[-1].dirs.get("skills/beta"): rec_reads.append(1); return _other(real_read, fd, name)
+            return real_read(fd, name)
+        self.patched(install.Built, "_read_at", staticmethod(read_at))
+        def stop(s):
+            if s == "validated": st["on"] = True; self.files_then = sorted(str(p.relative_to(self.stage())) for p in self.stage().rglob("*") if p.is_file())
+        rc, out = self.go(True, stop)
+        self.assertTrue(rec_reads)
+        b = self.refused(rc, out)
+        self.assertEqual(sorted(str(p.relative_to(b)) for p in b.rglob("*") if p.is_file()), self.files_then)   # nothing removed
+        self.assertIn("nothing was removed", str(rc))
+
+    def test_5_the_reviewers_case_a_mode_change_before_the_clean_ups_read_through_check(self):
+        rc, out, hit = self.in_discard(True, 1, lambda f: os.chmod(f, 0o600))
+        self.assertTrue(hit); b = self.refused(rc, out); self.assertEqual(stat.S_IMODE(os.lstat(b / "skills/alpha/SKILL.md").st_mode), 0o600)
+
+    def test_5_the_reviewers_case_a_mode_change_before_the_clean_ups_read_through_install(self):
+        rc, out, hit = self.in_discard(False, 1, lambda f: os.chmod(f, 0o600), fail=True)
+        self.assertTrue(hit); self.assertIn("an injected failure", str(rc))
+        b = self.refused(rc, out); self.assertEqual(stat.S_IMODE(os.lstat(b / "skills/alpha/SKILL.md").st_mode), 0o600)
+
+    def test_5_controls_clean_check_clean_failure_and_a_mode_change_before_the_comparison(self):
+        rc, out, _ = self.in_discard(True, None, None); self.assertEqual(rc, 0, out); self.assertEqual(list(self.root.glob(".staging-*")), [])
+        rc, out, _ = self.in_discard(False, None, None, fail=True)
+        self.assertIsInstance(rc, install.InstallError); self.assertNotIsInstance(rc, install.Kept); self.assertEqual(list(self.root.glob(".staging-*")), [])
+        self.assertEqual(self.state(), self.before)
+        rc, out = self.go(True, lambda s: s == "validated" and os.chmod(self.stage() / "skills/alpha/SKILL.md", 0o600))
+        b = self.refused(rc, out); self.assertEqual(stat.S_IMODE(os.lstat(b / "skills/alpha/SKILL.md").st_mode), 0o600)
+        self.assertEqual(len([p for p in b.rglob("*") if p.is_file()]), len(self.recs[-1].files))   # every file kept
+
+
+def _other(real_read, fd, name):
+    """What Built._read_at answers for something it does not open, in the form of the code under test."""
+    r = real_read(fd, name)
+    return ("other",) + (None,) * (len(r) - 1)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ A role is a standing responsibility. It is not a model, a product or a bot.
     ## Memory                {memory:role} and what belongs in it
 
 `roles/registry.yaml` lists every role: id, name, kind, skills. It is the only list of which role may use which skill.
+A bundle may offer seats, roles without a name (bundle.md); a home makes one a role by copying it to
+`roles/<id>/ROLE.md` with a name and an access profile, and entering it here.
 A role that replaced others may add `formerly: [<old name>, <old id>]` to its frontmatter and registry entry: `px ask`
 accepts each, and each old name (one word) keeps a terminal command that starts this role.
 

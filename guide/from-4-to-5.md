@@ -13,7 +13,7 @@ it made a public edition hard: the personal parts were spread through the same f
 Praxis 5 separates them.
 
 - **Contracts first.** Every kind of part has a contract in `core/contracts/`: context, memory, skill, tool, role,
-  bot, routine, engine. The checker enforces the parts that a program can check.
+  bot, routine, engine, install, bundle. The checker enforces the parts that a program can check.
 - **Skills hold procedure only.** No runner, product, model, schedule or machine path. Handles stand in for places,
   tool interfaces for programs, routing classes for models.
 - **A private home.** Context, memory, roles, bot maps, tool implementations and the private parts of skills live in
@@ -35,7 +35,7 @@ Praxis 5 separates them.
   `px sync`. The 4.5 installer made nothing that `px install` reads or upgrades: an existing setup moves by hand,
   as below.
 - **The Ingolstadt experiment's evidence record and its paper supplement**, which 4.5 published, are kept unchanged
-  at `experiments/ingolstadt/` and `papers/icis-2026/`. They describe 4.5, not 5.0. The rest of 4.5 remains in
+  at `experiments/ingolstadt/` and `papers/icis-2026/`. They describe 4.5, not Praxis 5. The rest of 4.5 remains in
   the repository's history, at the tag `public/v4.5.0`.
 - **The public catalog holds general procedures only.** 4.5 left personal workflows out as whole categories, and so
   does Praxis 5: the procedures for one person's day, inbox, travel, voice and teaching are private skills in that
@@ -47,9 +47,13 @@ Praxis 5 separates them.
 2. For each personal rule in an old skill, decide whether it is general (it can stay in a public skill, worded for
    anyone) or personal (it goes to that skill's overlay, `skills/<name>/rules.private.md`).
 3. Put the old names of your skills and commands in a file and point the `praxis4-names` handle at it
-   (`context: {praxis4-names: ...}` in `praxis.yaml`). `px sync` then moves old skill folders and commands of those
-   names into a dated archive folder instead of leaving them beside the new ones. An obsolete entry of such a name
-   that Praxis owns (a link into this clone, the home or the installation root, or a file Praxis generated) is
-   removed instead; one that is not Praxis's is moved or kept, never deleted.
+   (`context: {praxis4-names: ...}` in `praxis.yaml`). `px sync` then moves old command files of those names (and
+   agent files named as one of your roles) into a dated archive folder instead of leaving them beside the new ones.
+   It does the same for old user-level skill folders of those names only while your home does not yet run from an
+   installation. Once it does, `px sync` does not archive skill folders by that list: `px install` keeps the skill
+   doorways, refuses a name it needs that an entry not Praxis's holds, and leaves any other such folder where it is.
+   An obsolete entry of such a name that Praxis owns (a link into this clone, the home or the installation root, or a
+   file Praxis generated) is removed instead; one that is not Praxis's is moved or kept, never deleted. The archive
+   is not a recovery copy: copy anything you want to keep before you run `px sync` or `px install`.
 4. If you want to keep an old name for a public skill, add it under `skill_names:`.
 5. Run `px check`, commit the home, then `px install --by <your name>` and `px sync`.

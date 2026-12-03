@@ -2,6 +2,8 @@
 
 Searching and inspecting the principal's linked-note knowledge store. Skills name the interface; the private home maps it to an implementation on this machine (`tools.yaml`).
 
+Returned note paths are as on disk and may be in either Unicode form (composed or decomposed); whoever compares, keys or deduplicates by note path or title compares the composed (NFC) forms and keeps the returned path for access.
+
 ---
 
     name: knowledge.search
@@ -9,7 +11,7 @@ Searching and inspecting the principal's linked-note knowledge store. Skills nam
     inputs: query or seed notes; mode (structural, lexical, semantic or merged)
     outputs: ranked notes with the leg(s) that found each
     implementation: mapped in the private home (tools.yaml)
-    needs: read access to the store; for the semantic leg, the knowledge-store app with a built embedding index
+    needs: read access to the store; for the semantic leg, an embedding index: the connector's own (an embedding server the home names; no app) or the knowledge-store app's
 
 Merges the structural (`knowledge.links`), lexical (`knowledge.find`), recency and semantic (`knowledge.semantic`) legs, and says which leg found each note.
 
@@ -20,7 +22,7 @@ Merges the structural (`knowledge.links`), lexical (`knowledge.find`), recency a
     inputs: query; number of neighbours
     outputs: top-N section-level cosine neighbours, or why the semantic leg is not available
     implementation: mapped in the private home (tools.yaml)
-    needs: the knowledge-store app with its embedding plugin loaded and a non-empty index
+    needs: an embedding index: the connector's own (an embedding server the home names, enough notes embedded; no app), or the knowledge-store app with its embedding plugin loaded and a non-empty index
 
 ---
 
@@ -29,7 +31,7 @@ Merges the structural (`knowledge.links`), lexical (`knowledge.find`), recency a
     inputs: one note; number of neighbours per kind
     outputs: the note's nearest notes by meaning, grouped as concepts (with hubs), projects, papers, sessions, columns and captures, each with its score and whether a link already joins them; or why the semantic leg is not available
     implementation: mapped in the private home (tools.yaml)
-    needs: the knowledge-store app with its embedding plugin loaded and the note embedded
+    needs: an embedding index holding the note: the connector's own (no app) or the knowledge-store app's embedding plugin
 
 For briefing, synthesis and the writing roles: what the store holds near a note, including what is not yet linked to it.
 
@@ -76,7 +78,7 @@ For briefing, synthesis and the writing roles: what the store holds near a note,
     inputs: text, or a draft note
     outputs: existing notes the text should link to (named in it, sharing its words, or nearest in meaning), each with the exact link to write and why
     implementation: mapped in the private home (tools.yaml)
-    needs: read access to the store; for the candidates by meaning, the knowledge-store app with its embedding plugin
+    needs: read access to the store; for the candidates by meaning, an embedding index: the connector's own (no app) or the knowledge-store app's embedding plugin
 
 ---
 
@@ -86,3 +88,15 @@ For briefing, synthesis and the writing roles: what the store holds near a note,
     outputs: links that resolve; unresolved links with the nearest existing note; frontmatter problems
     implementation: mapped in the private home (tools.yaml)
     needs: read access to the store
+
+---
+
+    name: knowledge.app
+    effect: read
+    inputs: none (it is a switch, not a command)
+    outputs: none
+    implementation: mapped only by the notes app's extension (tools.yaml)
+    needs: the knowledge-store app with its embedding plugin
+
+When mapped, the semantic and related legs may ask the knowledge-store app's own index; when not, they use the
+connector's own vectors or say they are not available. The notes folder and every other knowledge.* tool are core.

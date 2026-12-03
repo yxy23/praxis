@@ -407,7 +407,7 @@ def show(g: dict, cat: dict) -> dict:
 def engine_files() -> dict:
     """The engine a run is made with: its folder, each file with its sha256."""
     return {"folder": str(ENGINE), **{f: sha_file(ENGINE / f) for f in ("graph.py", "driver.py", "launch.py", "picture.py", "routes.py",
-                                                  "home.py", "ledger.py")}}
+                                                  "home.py", "ledger.py", "notice.py")}}
 
 
 def answer_commands(run: Path) -> dict:

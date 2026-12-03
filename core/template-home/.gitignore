@@ -1,0 +1,6 @@
+state/
+bin/
+.claude/
+.agents/
+AGENTS.md
+CLAUDE.md

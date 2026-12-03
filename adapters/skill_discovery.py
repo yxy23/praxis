@@ -7,9 +7,10 @@ import plainfile
 HOLD = "RELEASE-HOLD"
 
 
-def held(skill):
-    return plainfile.kind(Path(skill) / HOLD) != "absent"
+def held(skill, fs=plainfile):
+    return fs.kind(Path(skill) / HOLD) != "absent"
 
 
-def available(skill):
-    return plainfile.is_file(Path(skill) / "SKILL.md") and not held(skill)
+def available(skill, fs=plainfile):
+    """`fs`: plainfile by default; the installer passes a reader of its build's record (skill_plan.plan)."""
+    return fs.is_file(Path(skill) / "SKILL.md") and not held(skill, fs)

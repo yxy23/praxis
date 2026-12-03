@@ -1,3 +1,8 @@
 Source review hold. Exclude this skill from normal discovery until independent review and explicit release.
 Authorized owning role: the home's planning role only. No universal initiation permission is added.
+Narrow permission for the engine's planning seat: the planning attempt that `px job plan` starts, or its re-plan
+(`px job plan ID --again`), for the planning seat the home's settings name, is bound to this skill's source inside the
+installation that engine runs from (`code/core/skills/workflow-plan`), each file checked against that installation's
+manifest and recorded in the attempt and its brief. No other node, seat or program gains this skill through it, and
+normal discovery stays held. The seat's plan is checked and put at the principal's checkpoint; no work starts from it.
 Do not register, install, sync, publish or remove this marker during source preparation.

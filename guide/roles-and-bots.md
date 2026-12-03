@@ -29,17 +29,15 @@ starts the new role.
 
 ## Bots
 
-A bot is a doorway to a role inside one product. Each connected product has a map in the home,
-`bots/<product>.yaml`:
+A bot is a doorway to a role inside one product. The terminal commands are listed in `bots/terminal.yaml` in the
+home, and each connected product has a map of its own, `bots/<product>.yaml`, written by `px connect`:
 
 ```yaml
-extension: orca
 bots:
   - role: coordinator
     name: Alex
     route: frontier          # a routing class from models.yaml, never a model name
     provider: anthropic      # optional: the provider this role must run on
-    channels: [terminal]
 ```
 
 `px sync` generates the doorways from the roles and the maps:
@@ -47,11 +45,12 @@ bots:
 - for Claude Code, one agent file per role in `.claude/agents/`, in the home and at user level;
 - for Claude Code and Codex, the entry files `CLAUDE.md` and `AGENTS.md`, which send every agent to
   `context/ENTRY.md`;
-- one terminal command per bot, named after it (`alex`), which starts the role in the home with the agent program
-  its provider calls for; `alex --ask "<brief>"` runs it once and prints the answer, and `px ask alex --ask "<brief>"`
-  does the same by role id or name;
+- one terminal command per bot of `bots/terminal.yaml`, named after it (`alex`), which starts the role in the home
+  with the agent program its provider calls for; `alex --ask "<brief>"` runs it once and prints the answer, and
+  `px ask alex --ask "<brief>"` does the same by role id or name;
 - for Hermes, one profile per bot in `bots/hermes.yaml`, with an identity file written from the role (see
-  [connections](connections.md#hermes)).
+  [connections](connections.md#hermes));
+- for Orca, the page of each bot in `bots/orca.yaml`, written from the role (see [connections](connections.md#orca)).
 
 Every generated file says that it is generated. Do not edit one; change the role or the map and sync again.
 

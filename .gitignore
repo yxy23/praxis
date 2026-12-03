@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+# The built manual is made into a release export and into each installation, never kept here (core/tools/manual.py).
+guide/manual/MANUAL.md
+guide/manual/manual.html

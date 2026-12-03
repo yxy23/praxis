@@ -85,6 +85,7 @@ skill. Nothing is written.
 
 ## Stop and ask
 
-- Any pre-flight check fails: report the diagnostic; the principal must open the app, enable the plugin or rebuild
-  the index.
+- Any pre-flight check fails: report the diagnostic. With the app's index, the principal must open the app, enable
+  the plugin or rebuild the index; with the connector's own vectors (no app), start the embedding server or run
+  `connector.py embed`, as its `semantic_why` says.
 - Changing the never-fabricate rule: only with the principal's explicit approval; it is load-bearing.
